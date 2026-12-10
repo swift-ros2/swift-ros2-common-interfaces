@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/JointState
-public struct JointState: ROS2Message, Equatable, Sendable {
+public struct JointState: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/JointState",
         typeHash: "RIHS01_a13ee3a330e346c9d87b5aa18d24e11690752bd33a0350f11c5882bc9179260e"
@@ -39,17 +39,11 @@ public struct JointState: ROS2Message, Equatable, Sendable {
             encoder.writeString(v)
         }
         encoder.writeUInt32(UInt32(position.count))
-        for v in position {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(position)
         encoder.writeUInt32(UInt32(velocity.count))
-        for v in velocity {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(velocity)
         encoder.writeUInt32(UInt32(effort.count))
-        for v in effort {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(effort)
     }
 
     public init(from decoder: CDRDecoder) throws {
@@ -63,32 +57,28 @@ public struct JointState: ROS2Message, Equatable, Sendable {
             }
             self.name = out
         }
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Double] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readFloat64())
-            }
-            self.position = out
-        }
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Double] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readFloat64())
-            }
-            self.velocity = out
-        }
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Double] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readFloat64())
-            }
-            self.effort = out
+        self.position = try decoder.readFloat64Array(count: decoder.readSequenceCount())
+        self.velocity = try decoder.readFloat64Array(count: decoder.readSequenceCount())
+        self.effort = try decoder.readFloat64Array(count: decoder.readSequenceCount())
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/JointState"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "name", type: .sequence(.string(maxLength: nil), maxLength: nil)),
+        ROS2Field(name: "position", type: .sequence(.float64, maxLength: nil)),
+        ROS2Field(name: "velocity", type: .sequence(.float64, maxLength: nil)),
+        ROS2Field(name: "effort", type: .sequence(.float64, maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .array(ROS2ArrayValue(name))
+        case 2: return .array(ROS2ArrayValue(position))
+        case 3: return .array(ROS2ArrayValue(velocity))
+        case 4: return .array(ROS2ArrayValue(effort))
+        default: return nil
         }
     }
 }

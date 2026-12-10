@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// diagnostic_msgs/srv/SelfTest_Response
-public struct SelfTestResponse: ROS2Message, Equatable, Sendable {
+public struct SelfTestResponse: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "diagnostic_msgs/srv/SelfTest_Response",
         typeHash: "RIHS01_489da82e00dce6671cb0ff423a0f0939b546336fbfe49d6c7e64c9b89f898f57"
@@ -45,6 +45,22 @@ public struct SelfTestResponse: ROS2Message, Equatable, Sendable {
                 out.append(try DiagnosticStatus(from: decoder))
             }
             self.status = out
+        }
+    }
+
+    public static let rosTypeName = "diagnostic_msgs/srv/SelfTest_Response"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "id", type: .string(maxLength: nil)),
+        ROS2Field(name: "passed", type: .byte),
+        ROS2Field(name: "status", type: .sequence(.message(DiagnosticStatus.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(id)
+        case 1: return .uint(UInt64(passed))
+        case 2: return .array(ROS2ArrayValue(status))
+        default: return nil
         }
     }
 }

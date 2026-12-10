@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/TimeReference
-public struct TimeReference: ROS2Message, Equatable, Sendable {
+public struct TimeReference: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/TimeReference",
         typeHash: "RIHS01_dd66e84cf40bbb5d5a40472e6ecf2675a031334d4c426abdb2ad41801a8efc99"
@@ -37,5 +37,21 @@ public struct TimeReference: ROS2Message, Equatable, Sendable {
         self.header = try Header(from: decoder)
         self.timeRef = try Time(from: decoder)
         self.source = try decoder.readString()
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/TimeReference"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "time_ref", type: .message(Time.self)),
+        ROS2Field(name: "source", type: .string(maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(timeRef)
+        case 2: return .string(source)
+        default: return nil
+        }
     }
 }

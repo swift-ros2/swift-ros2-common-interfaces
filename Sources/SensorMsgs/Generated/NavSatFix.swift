@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/NavSatFix
-public struct NavSatFix: ROS2Message, Equatable, Sendable {
+public struct NavSatFix: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/NavSatFix",
         typeHash: "RIHS01_62223ab3fe210a15976021da7afddc9e200dc9ec75231c1b6a557fc598a65404"
@@ -57,9 +57,7 @@ public struct NavSatFix: ROS2Message, Equatable, Sendable {
             throw CDRSerializationError.invalidArrayLength(
                 field: "positionCovariance", expected: 9, actual: positionCovariance.count)
         }
-        for v in positionCovariance {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(positionCovariance)
         encoder.writeUInt8(positionCovarianceType)
     }
 
@@ -69,14 +67,37 @@ public struct NavSatFix: ROS2Message, Equatable, Sendable {
         self.latitude = try decoder.readFloat64()
         self.longitude = try decoder.readFloat64()
         self.altitude = try decoder.readFloat64()
-        do {
-            var out: [Double] = []
-            out.reserveCapacity(9)
-            for _ in 0..<9 {
-                out.append(try decoder.readFloat64())
-            }
-            self.positionCovariance = out
-        }
+        self.positionCovariance = try decoder.readFloat64Array(count: 9)
         self.positionCovarianceType = try decoder.readUInt8()
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/NavSatFix"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "status", type: .message(NavSatStatus.self)),
+        ROS2Field(name: "latitude", type: .float64),
+        ROS2Field(name: "longitude", type: .float64),
+        ROS2Field(name: "altitude", type: .float64),
+        ROS2Field(name: "position_covariance", type: .array(.float64, length: 9)),
+        ROS2Field(name: "position_covariance_type", type: .uint8),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "COVARIANCE_TYPE_UNKNOWN", type: .uint8, value: "0"),
+        ROS2Constant(name: "COVARIANCE_TYPE_APPROXIMATED", type: .uint8, value: "1"),
+        ROS2Constant(name: "COVARIANCE_TYPE_DIAGONAL_KNOWN", type: .uint8, value: "2"),
+        ROS2Constant(name: "COVARIANCE_TYPE_KNOWN", type: .uint8, value: "3"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(status)
+        case 2: return .float(latitude)
+        case 3: return .float(longitude)
+        case 4: return .float(altitude)
+        case 5: return .array(ROS2ArrayValue(positionCovariance))
+        case 6: return .uint(UInt64(positionCovarianceType))
+        default: return nil
+        }
     }
 }

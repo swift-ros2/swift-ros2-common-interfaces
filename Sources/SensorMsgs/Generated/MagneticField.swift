@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/MagneticField
-public struct MagneticField: ROS2Message, Equatable, Sendable {
+public struct MagneticField: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/MagneticField",
         typeHash: "RIHS01_e80f32f56a20486c9923008fc1a1db07bbb273cbbf6a5b3bfa00835ee00e4dff"
@@ -34,21 +34,28 @@ public struct MagneticField: ROS2Message, Equatable, Sendable {
             throw CDRSerializationError.invalidArrayLength(
                 field: "magneticFieldCovariance", expected: 9, actual: magneticFieldCovariance.count)
         }
-        for v in magneticFieldCovariance {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(magneticFieldCovariance)
     }
 
     public init(from decoder: CDRDecoder) throws {
         self.header = try Header(from: decoder)
         self.magneticField = try Vector3(from: decoder)
-        do {
-            var out: [Double] = []
-            out.reserveCapacity(9)
-            for _ in 0..<9 {
-                out.append(try decoder.readFloat64())
-            }
-            self.magneticFieldCovariance = out
+        self.magneticFieldCovariance = try decoder.readFloat64Array(count: 9)
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/MagneticField"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "magnetic_field", type: .message(Vector3.self)),
+        ROS2Field(name: "magnetic_field_covariance", type: .array(.float64, length: 9)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(magneticField)
+        case 2: return .array(ROS2ArrayValue(magneticFieldCovariance))
+        default: return nil
         }
     }
 }

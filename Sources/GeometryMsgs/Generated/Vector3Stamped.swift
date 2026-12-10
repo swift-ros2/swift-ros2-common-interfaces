@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/Vector3Stamped
-public struct Vector3Stamped: ROS2Message, Equatable, Sendable {
+public struct Vector3Stamped: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/Vector3Stamped",
         typeHash: "RIHS01_d4829622288cbb443886e7ea94ea5671a3b1be6bab4ad04224432a65f7d7887a"
@@ -31,5 +31,19 @@ public struct Vector3Stamped: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.header = try Header(from: decoder)
         self.vector = try Vector3(from: decoder)
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/Vector3Stamped"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "vector", type: .message(Vector3.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(vector)
+        default: return nil
+        }
     }
 }

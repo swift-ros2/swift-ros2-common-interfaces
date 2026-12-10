@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// visualization_msgs/msg/InteractiveMarker
-public struct InteractiveMarker: ROS2Message, Equatable, Sendable {
+public struct InteractiveMarker: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "visualization_msgs/msg/InteractiveMarker",
         typeHash: "RIHS01_3d5b51448b51d73b0f395b94d259edd3a5d269ae9f7d9fd5cceb9ae4b72be346"
@@ -78,6 +78,30 @@ public struct InteractiveMarker: ROS2Message, Equatable, Sendable {
                 out.append(try InteractiveMarkerControl(from: decoder))
             }
             self.controls = out
+        }
+    }
+
+    public static let rosTypeName = "visualization_msgs/msg/InteractiveMarker"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "pose", type: .message(Pose.self)),
+        ROS2Field(name: "name", type: .string(maxLength: nil)),
+        ROS2Field(name: "description", type: .string(maxLength: nil)),
+        ROS2Field(name: "scale", type: .float32),
+        ROS2Field(name: "menu_entries", type: .sequence(.message(MenuEntry.self), maxLength: nil)),
+        ROS2Field(name: "controls", type: .sequence(.message(InteractiveMarkerControl.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(pose)
+        case 2: return .string(name)
+        case 3: return .string(description)
+        case 4: return .float(Double(scale))
+        case 5: return .array(ROS2ArrayValue(menuEntries))
+        case 6: return .array(ROS2ArrayValue(controls))
+        default: return nil
         }
     }
 }

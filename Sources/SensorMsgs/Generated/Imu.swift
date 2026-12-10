@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/Imu
-public struct Imu: ROS2Message, Equatable, Sendable {
+public struct Imu: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/Imu",
         typeHash: "RIHS01_7d9a00ff131080897a5ec7e26e315954b8eae3353c3f995c55faf71574000b5b"
@@ -46,55 +46,52 @@ public struct Imu: ROS2Message, Equatable, Sendable {
             throw CDRSerializationError.invalidArrayLength(
                 field: "orientationCovariance", expected: 9, actual: orientationCovariance.count)
         }
-        for v in orientationCovariance {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(orientationCovariance)
         try angularVelocity.encode(to: encoder)
         guard angularVelocityCovariance.count == 9 else {
             throw CDRSerializationError.invalidArrayLength(
                 field: "angularVelocityCovariance", expected: 9, actual: angularVelocityCovariance.count)
         }
-        for v in angularVelocityCovariance {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(angularVelocityCovariance)
         try linearAcceleration.encode(to: encoder)
         guard linearAccelerationCovariance.count == 9 else {
             throw CDRSerializationError.invalidArrayLength(
                 field: "linearAccelerationCovariance", expected: 9, actual: linearAccelerationCovariance.count)
         }
-        for v in linearAccelerationCovariance {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(linearAccelerationCovariance)
     }
 
     public init(from decoder: CDRDecoder) throws {
         self.header = try Header(from: decoder)
         self.orientation = try Quaternion(from: decoder)
-        do {
-            var out: [Double] = []
-            out.reserveCapacity(9)
-            for _ in 0..<9 {
-                out.append(try decoder.readFloat64())
-            }
-            self.orientationCovariance = out
-        }
+        self.orientationCovariance = try decoder.readFloat64Array(count: 9)
         self.angularVelocity = try Vector3(from: decoder)
-        do {
-            var out: [Double] = []
-            out.reserveCapacity(9)
-            for _ in 0..<9 {
-                out.append(try decoder.readFloat64())
-            }
-            self.angularVelocityCovariance = out
-        }
+        self.angularVelocityCovariance = try decoder.readFloat64Array(count: 9)
         self.linearAcceleration = try Vector3(from: decoder)
-        do {
-            var out: [Double] = []
-            out.reserveCapacity(9)
-            for _ in 0..<9 {
-                out.append(try decoder.readFloat64())
-            }
-            self.linearAccelerationCovariance = out
+        self.linearAccelerationCovariance = try decoder.readFloat64Array(count: 9)
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/Imu"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "orientation", type: .message(Quaternion.self)),
+        ROS2Field(name: "orientation_covariance", type: .array(.float64, length: 9)),
+        ROS2Field(name: "angular_velocity", type: .message(Vector3.self)),
+        ROS2Field(name: "angular_velocity_covariance", type: .array(.float64, length: 9)),
+        ROS2Field(name: "linear_acceleration", type: .message(Vector3.self)),
+        ROS2Field(name: "linear_acceleration_covariance", type: .array(.float64, length: 9)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(orientation)
+        case 2: return .array(ROS2ArrayValue(orientationCovariance))
+        case 3: return .message(angularVelocity)
+        case 4: return .array(ROS2ArrayValue(angularVelocityCovariance))
+        case 5: return .message(linearAcceleration)
+        case 6: return .array(ROS2ArrayValue(linearAccelerationCovariance))
+        default: return nil
         }
     }
 }

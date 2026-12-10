@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// tf2_msgs/msg/TF2Error
-public struct TF2Error: ROS2Message, Equatable, Sendable {
+public struct TF2Error: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "tf2_msgs/msg/TF2Error",
         typeHash: "RIHS01_db2485e7d6a0ec75bf087e058ee45df682acc3a621ca7780503d10aac141809a"
@@ -45,5 +45,28 @@ public struct TF2Error: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.error = try decoder.readUInt8()
         self.errorString = try decoder.readString()
+    }
+
+    public static let rosTypeName = "tf2_msgs/msg/TF2Error"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "error", type: .uint8),
+        ROS2Field(name: "error_string", type: .string(maxLength: nil)),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "NO_ERROR", type: .uint8, value: "0"),
+        ROS2Constant(name: "LOOKUP_ERROR", type: .uint8, value: "1"),
+        ROS2Constant(name: "CONNECTIVITY_ERROR", type: .uint8, value: "2"),
+        ROS2Constant(name: "EXTRAPOLATION_ERROR", type: .uint8, value: "3"),
+        ROS2Constant(name: "INVALID_ARGUMENT_ERROR", type: .uint8, value: "4"),
+        ROS2Constant(name: "TIMEOUT_ERROR", type: .uint8, value: "5"),
+        ROS2Constant(name: "TRANSFORM_ERROR", type: .uint8, value: "6"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .uint(UInt64(error))
+        case 1: return .string(errorString)
+        default: return nil
+        }
     }
 }

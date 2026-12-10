@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// visualization_msgs/msg/InteractiveMarkerFeedback
-public struct InteractiveMarkerFeedback: ROS2Message, Equatable, Sendable {
+public struct InteractiveMarkerFeedback: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "visualization_msgs/msg/InteractiveMarkerFeedback",
         typeHash: "RIHS01_6cc48741df9f05d19ba7d9ea3101e9fcd1309c9d6bda3c55668ba607492f725e"
@@ -80,5 +80,41 @@ public struct InteractiveMarkerFeedback: ROS2Message, Equatable, Sendable {
         self.menuEntryId = try decoder.readUInt32()
         self.mousePoint = try Point(from: decoder)
         self.mousePointValid = try decoder.readBool()
+    }
+
+    public static let rosTypeName = "visualization_msgs/msg/InteractiveMarkerFeedback"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "client_id", type: .string(maxLength: nil)),
+        ROS2Field(name: "marker_name", type: .string(maxLength: nil)),
+        ROS2Field(name: "control_name", type: .string(maxLength: nil)),
+        ROS2Field(name: "event_type", type: .uint8),
+        ROS2Field(name: "pose", type: .message(Pose.self)),
+        ROS2Field(name: "menu_entry_id", type: .uint32),
+        ROS2Field(name: "mouse_point", type: .message(Point.self)),
+        ROS2Field(name: "mouse_point_valid", type: .bool),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "KEEP_ALIVE", type: .uint8, value: "0"),
+        ROS2Constant(name: "POSE_UPDATE", type: .uint8, value: "1"),
+        ROS2Constant(name: "MENU_SELECT", type: .uint8, value: "2"),
+        ROS2Constant(name: "BUTTON_CLICK", type: .uint8, value: "3"),
+        ROS2Constant(name: "MOUSE_DOWN", type: .uint8, value: "4"),
+        ROS2Constant(name: "MOUSE_UP", type: .uint8, value: "5"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .string(clientId)
+        case 2: return .string(markerName)
+        case 3: return .string(controlName)
+        case 4: return .uint(UInt64(eventType))
+        case 5: return .message(pose)
+        case 6: return .uint(UInt64(menuEntryId))
+        case 7: return .message(mousePoint)
+        case 8: return .bool(mousePointValid)
+        default: return nil
+        }
     }
 }

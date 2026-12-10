@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// nav_msgs/msg/OccupancyGrid
-public struct OccupancyGrid: ROS2Message, Equatable, Sendable {
+public struct OccupancyGrid: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav_msgs/msg/OccupancyGrid",
         typeHash: "RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7"
@@ -30,22 +30,28 @@ public struct OccupancyGrid: ROS2Message, Equatable, Sendable {
         try header.encode(to: encoder)
         try info.encode(to: encoder)
         encoder.writeUInt32(UInt32(data.count))
-        for v in data {
-            encoder.writeInt8(v)
-        }
+        encoder.writeInt8Array(data)
     }
 
     public init(from decoder: CDRDecoder) throws {
         self.header = try Header(from: decoder)
         self.info = try MapMetaData(from: decoder)
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Int8] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readInt8())
-            }
-            self.data = out
+        self.data = try decoder.readInt8Array(count: decoder.readSequenceCount())
+    }
+
+    public static let rosTypeName = "nav_msgs/msg/OccupancyGrid"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "info", type: .message(MapMetaData.self)),
+        ROS2Field(name: "data", type: .sequence(.int8, maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(info)
+        case 2: return .array(ROS2ArrayValue(data))
+        default: return nil
         }
     }
 }

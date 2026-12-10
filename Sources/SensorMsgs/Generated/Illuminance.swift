@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/Illuminance
-public struct Illuminance: ROS2Message, Equatable, Sendable {
+public struct Illuminance: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/Illuminance",
         typeHash: "RIHS01_b954b25f452fcf81a91c9c2a7e3b3fd85c4c873d452aecb3cfd8fd1da732a22d"
@@ -36,5 +36,21 @@ public struct Illuminance: ROS2Message, Equatable, Sendable {
         self.header = try Header(from: decoder)
         self.illuminance = try decoder.readFloat64()
         self.variance = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/Illuminance"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "illuminance", type: .float64),
+        ROS2Field(name: "variance", type: .float64),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .float(illuminance)
+        case 2: return .float(variance)
+        default: return nil
+        }
     }
 }

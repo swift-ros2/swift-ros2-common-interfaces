@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// std_msgs/msg/Float32
-public struct Float32Msg: ROS2Message, Equatable, Sendable {
+public struct Float32Msg: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "std_msgs/msg/Float32",
         typeHash: "RIHS01_7170d3d8f841f7be3172ce5f4f59f3a4d7f63b0447e8b33327601ad64d83d6e2"
@@ -23,5 +23,17 @@ public struct Float32Msg: ROS2Message, Equatable, Sendable {
 
     public init(from decoder: CDRDecoder) throws {
         self.data = try decoder.readFloat32()
+    }
+
+    public static let rosTypeName = "std_msgs/msg/Float32"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "data", type: .float32)
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .float(Double(data))
+        default: return nil
+        }
     }
 }

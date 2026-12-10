@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// shape_msgs/msg/SolidPrimitive
-public struct SolidPrimitive: ROS2Message, Equatable, Sendable {
+public struct SolidPrimitive: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "shape_msgs/msg/SolidPrimitive",
         typeHash: "RIHS01_2802a15190aadc3f496584df4b0b4c5824d8a0b31aaef839faa75bc34dda38ac"
@@ -63,9 +63,7 @@ public struct SolidPrimitive: ROS2Message, Equatable, Sendable {
                 field: "dimensions", maximum: 3, actual: dimensions.count)
         }
         encoder.writeUInt32(UInt32(dimensions.count))
-        for v in dimensions {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(dimensions)
         try polygon.encode(to: encoder)
     }
 
@@ -76,13 +74,40 @@ public struct SolidPrimitive: ROS2Message, Equatable, Sendable {
             guard count <= 3 else {
                 throw CDRDecodingError.sequenceTooLarge(elements: UInt32(count), max: 3)
             }
-            var out: [Double] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readFloat64())
-            }
-            self.dimensions = out
+            self.dimensions = try decoder.readFloat64Array(count: count)
         }
         self.polygon = try Polygon(from: decoder)
+    }
+
+    public static let rosTypeName = "shape_msgs/msg/SolidPrimitive"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "type", type: .uint8),
+        ROS2Field(name: "dimensions", type: .sequence(.float64, maxLength: 3)),
+        ROS2Field(name: "polygon", type: .message(Polygon.self)),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "BOX", type: .uint8, value: "1"),
+        ROS2Constant(name: "SPHERE", type: .uint8, value: "2"),
+        ROS2Constant(name: "CYLINDER", type: .uint8, value: "3"),
+        ROS2Constant(name: "CONE", type: .uint8, value: "4"),
+        ROS2Constant(name: "PRISM", type: .uint8, value: "5"),
+        ROS2Constant(name: "BOX_X", type: .uint8, value: "0"),
+        ROS2Constant(name: "BOX_Y", type: .uint8, value: "1"),
+        ROS2Constant(name: "BOX_Z", type: .uint8, value: "2"),
+        ROS2Constant(name: "SPHERE_RADIUS", type: .uint8, value: "0"),
+        ROS2Constant(name: "CYLINDER_HEIGHT", type: .uint8, value: "0"),
+        ROS2Constant(name: "CYLINDER_RADIUS", type: .uint8, value: "1"),
+        ROS2Constant(name: "CONE_HEIGHT", type: .uint8, value: "0"),
+        ROS2Constant(name: "CONE_RADIUS", type: .uint8, value: "1"),
+        ROS2Constant(name: "PRISM_HEIGHT", type: .uint8, value: "0"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .uint(UInt64(type))
+        case 1: return .array(ROS2ArrayValue(dimensions))
+        case 2: return .message(polygon)
+        default: return nil
+        }
     }
 }

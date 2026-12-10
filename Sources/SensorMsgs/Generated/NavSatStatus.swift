@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/NavSatStatus
-public struct NavSatStatus: ROS2Message, Equatable, Sendable {
+public struct NavSatStatus: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/NavSatStatus",
         typeHash: "RIHS01_d1ed3befa628e09571bd273b888ba1c1fd187c9a5e0006b385d7e5e9095a3204"
@@ -51,5 +51,31 @@ public struct NavSatStatus: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.status = try decoder.readInt8()
         self.service = try decoder.readUInt16()
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/NavSatStatus"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "status", type: .int8, defaultValue: "-2"),
+        ROS2Field(name: "service", type: .uint16),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "STATUS_NO_FIX", type: .int8, value: "-1"),
+        ROS2Constant(name: "STATUS_FIX", type: .int8, value: "0"),
+        ROS2Constant(name: "STATUS_SBAS_FIX", type: .int8, value: "1"),
+        ROS2Constant(name: "STATUS_GBAS_FIX", type: .int8, value: "2"),
+        ROS2Constant(name: "SERVICE_GPS", type: .uint16, value: "1"),
+        ROS2Constant(name: "SERVICE_GLONASS", type: .uint16, value: "2"),
+        ROS2Constant(name: "SERVICE_COMPASS", type: .uint16, value: "4"),
+        ROS2Constant(name: "SERVICE_GALILEO", type: .uint16, value: "8"),
+        ROS2Constant(name: "STATUS_UNKNOWN", type: .int8, value: "-2"),
+        ROS2Constant(name: "SERVICE_UNKNOWN", type: .uint16, value: "0"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .int(Int64(status))
+        case 1: return .uint(UInt64(service))
+        default: return nil
+        }
     }
 }

@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/CompressedImage
-public struct CompressedImage: ROS2Message, Equatable, Sendable {
+public struct CompressedImage: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/CompressedImage",
         typeHash: "RIHS01_15640771531571185e2efc8a100baf923961a4d15d5569652e6cb6691e8e371a"
@@ -35,6 +35,22 @@ public struct CompressedImage: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.header = try Header(from: decoder)
         self.format = try decoder.readString()
-        self.data = Array(try decoder.readUInt8Sequence())
+        self.data = try decoder.readUInt8Array(count: decoder.readByteSequenceCount())
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/CompressedImage"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "format", type: .string(maxLength: nil)),
+        ROS2Field(name: "data", type: .sequence(.uint8, maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .string(format)
+        case 2: return .array(ROS2ArrayValue(data))
+        default: return nil
+        }
     }
 }

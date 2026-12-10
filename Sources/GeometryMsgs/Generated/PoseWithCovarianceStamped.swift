@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/PoseWithCovarianceStamped
-public struct PoseWithCovarianceStamped: ROS2Message, Equatable, Sendable {
+public struct PoseWithCovarianceStamped: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/PoseWithCovarianceStamped",
         typeHash: "RIHS01_26432f9803e43727d3c8f668d1fdb3c630f548af631e2f4e31382371bfea3b6e"
@@ -31,5 +31,19 @@ public struct PoseWithCovarianceStamped: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.header = try Header(from: decoder)
         self.pose = try PoseWithCovariance(from: decoder)
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/PoseWithCovarianceStamped"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "pose", type: .message(PoseWithCovariance.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(pose)
+        default: return nil
+        }
     }
 }

@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/RegionOfInterest
-public struct RegionOfInterest: ROS2Message, Equatable, Sendable {
+public struct RegionOfInterest: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/RegionOfInterest",
         typeHash: "RIHS01_ad16bcba5f9131dcdba6fbded19f726f5440e3c513b4fb586dd3027eeed8abb1"
@@ -45,5 +45,25 @@ public struct RegionOfInterest: ROS2Message, Equatable, Sendable {
         self.height = try decoder.readUInt32()
         self.width = try decoder.readUInt32()
         self.doRectify = try decoder.readBool()
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/RegionOfInterest"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "x_offset", type: .uint32),
+        ROS2Field(name: "y_offset", type: .uint32),
+        ROS2Field(name: "height", type: .uint32),
+        ROS2Field(name: "width", type: .uint32),
+        ROS2Field(name: "do_rectify", type: .bool),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .uint(UInt64(xOffset))
+        case 1: return .uint(UInt64(yOffset))
+        case 2: return .uint(UInt64(height))
+        case 3: return .uint(UInt64(width))
+        case 4: return .bool(doRectify)
+        default: return nil
+        }
     }
 }

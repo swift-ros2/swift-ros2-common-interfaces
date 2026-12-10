@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/TwistWithCovarianceStamped
-public struct TwistWithCovarianceStamped: ROS2Message, Equatable, Sendable {
+public struct TwistWithCovarianceStamped: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/TwistWithCovarianceStamped",
         typeHash: "RIHS01_77b67434531e6529b7a0091357b186b6ebdb17fd9ffd3e0c7ce9d3fb11a44563"
@@ -31,5 +31,19 @@ public struct TwistWithCovarianceStamped: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.header = try Header(from: decoder)
         self.twist = try TwistWithCovariance(from: decoder)
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/TwistWithCovarianceStamped"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "twist", type: .message(TwistWithCovariance.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(twist)
+        default: return nil
+        }
     }
 }

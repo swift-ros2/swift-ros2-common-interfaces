@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/WrenchStamped
-public struct WrenchStamped: ROS2Message, Equatable, Sendable {
+public struct WrenchStamped: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/WrenchStamped",
         typeHash: "RIHS01_8dc3deaf06b2ab281f9f9a742a8961c328ca7cec16e3fd6586d3a5c83fa78f77"
@@ -31,5 +31,19 @@ public struct WrenchStamped: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.header = try Header(from: decoder)
         self.wrench = try Wrench(from: decoder)
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/WrenchStamped"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "wrench", type: .message(Wrench.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(wrench)
+        default: return nil
+        }
     }
 }

@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/MultiDOFJointState
-public struct MultiDOFJointState: ROS2Message, Equatable, Sendable {
+public struct MultiDOFJointState: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/MultiDOFJointState",
         typeHash: "RIHS01_4d4ded702cfba7ff3ec783835c1a1425f75e53939a430ff355d1fee4b3bbc40b"
@@ -90,6 +90,26 @@ public struct MultiDOFJointState: ROS2Message, Equatable, Sendable {
                 out.append(try Wrench(from: decoder))
             }
             self.wrench = out
+        }
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/MultiDOFJointState"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "joint_names", type: .sequence(.string(maxLength: nil), maxLength: nil)),
+        ROS2Field(name: "transforms", type: .sequence(.message(Transform.self), maxLength: nil)),
+        ROS2Field(name: "twist", type: .sequence(.message(Twist.self), maxLength: nil)),
+        ROS2Field(name: "wrench", type: .sequence(.message(Wrench.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .array(ROS2ArrayValue(jointNames))
+        case 2: return .array(ROS2ArrayValue(transforms))
+        case 3: return .array(ROS2ArrayValue(twist))
+        case 4: return .array(ROS2ArrayValue(wrench))
+        default: return nil
         }
     }
 }

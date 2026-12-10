@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/AccelWithCovarianceStamped
-public struct AccelWithCovarianceStamped: ROS2Message, Equatable, Sendable {
+public struct AccelWithCovarianceStamped: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/AccelWithCovarianceStamped",
         typeHash: "RIHS01_61c9ad8928e71dd95ce791b2f02809ee2a0bbcc42cd0e4047fd00a822a08e444"
@@ -31,5 +31,19 @@ public struct AccelWithCovarianceStamped: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.header = try Header(from: decoder)
         self.accel = try AccelWithCovariance(from: decoder)
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/AccelWithCovarianceStamped"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "accel", type: .message(AccelWithCovariance.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(accel)
+        default: return nil
+        }
     }
 }

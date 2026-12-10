@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// nav_msgs/msg/GridCells
-public struct GridCells: ROS2Message, Equatable, Sendable {
+public struct GridCells: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav_msgs/msg/GridCells",
         typeHash: "RIHS01_bb99c2f5d0a04750745a81ec6a8147aa373cce5bd17c8cd6507f2413354a6933"
@@ -52,6 +52,24 @@ public struct GridCells: ROS2Message, Equatable, Sendable {
                 out.append(try Point(from: decoder))
             }
             self.cells = out
+        }
+    }
+
+    public static let rosTypeName = "nav_msgs/msg/GridCells"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "cell_width", type: .float32),
+        ROS2Field(name: "cell_height", type: .float32),
+        ROS2Field(name: "cells", type: .sequence(.message(Point.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .float(Double(cellWidth))
+        case 2: return .float(Double(cellHeight))
+        case 3: return .array(ROS2ArrayValue(cells))
+        default: return nil
         }
     }
 }

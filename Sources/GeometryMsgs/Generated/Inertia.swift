@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/Inertia
-public struct Inertia: ROS2Message, Equatable, Sendable {
+public struct Inertia: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/Inertia",
         typeHash: "RIHS01_2ddd5dab5c347825ba2e56c895ddccfd0b8efe53ae931bf67f905529930b4bd7"
@@ -60,5 +60,31 @@ public struct Inertia: ROS2Message, Equatable, Sendable {
         self.iyy = try decoder.readFloat64()
         self.iyz = try decoder.readFloat64()
         self.izz = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/Inertia"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "m", type: .float64),
+        ROS2Field(name: "com", type: .message(Vector3.self)),
+        ROS2Field(name: "ixx", type: .float64),
+        ROS2Field(name: "ixy", type: .float64),
+        ROS2Field(name: "ixz", type: .float64),
+        ROS2Field(name: "iyy", type: .float64),
+        ROS2Field(name: "iyz", type: .float64),
+        ROS2Field(name: "izz", type: .float64),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .float(m)
+        case 1: return .message(com)
+        case 2: return .float(ixx)
+        case 3: return .float(ixy)
+        case 4: return .float(ixz)
+        case 5: return .float(iyy)
+        case 6: return .float(iyz)
+        case 7: return .float(izz)
+        default: return nil
+        }
     }
 }

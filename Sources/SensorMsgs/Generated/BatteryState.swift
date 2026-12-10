@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/BatteryState
-public struct BatteryState: ROS2Message, Equatable, Sendable {
+public struct BatteryState: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/BatteryState",
         typeHash: "RIHS01_4bee5dfce981c98faa6828b868307a0a73f992ed0789f374ee96c8f840e69741"
@@ -126,13 +126,9 @@ public struct BatteryState: ROS2Message, Equatable, Sendable {
         encoder.writeUInt8(powerSupplyTechnology)
         encoder.writeBool(present)
         encoder.writeUInt32(UInt32(cellVoltage.count))
-        for v in cellVoltage {
-            encoder.writeFloat32(v)
-        }
+        encoder.writeFloat32Array(cellVoltage)
         encoder.writeUInt32(UInt32(cellTemperature.count))
-        for v in cellTemperature {
-            encoder.writeFloat32(v)
-        }
+        encoder.writeFloat32Array(cellTemperature)
         encoder.writeString(location)
         encoder.writeString(serialNumber)
     }
@@ -150,25 +146,76 @@ public struct BatteryState: ROS2Message, Equatable, Sendable {
         self.powerSupplyHealth = try decoder.readUInt8()
         self.powerSupplyTechnology = try decoder.readUInt8()
         self.present = try decoder.readBool()
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Float] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readFloat32())
-            }
-            self.cellVoltage = out
-        }
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Float] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readFloat32())
-            }
-            self.cellTemperature = out
-        }
+        self.cellVoltage = try decoder.readFloat32Array(count: decoder.readSequenceCount())
+        self.cellTemperature = try decoder.readFloat32Array(count: decoder.readSequenceCount())
         self.location = try decoder.readString()
         self.serialNumber = try decoder.readString()
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/BatteryState"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "voltage", type: .float32),
+        ROS2Field(name: "temperature", type: .float32),
+        ROS2Field(name: "current", type: .float32),
+        ROS2Field(name: "charge", type: .float32),
+        ROS2Field(name: "capacity", type: .float32),
+        ROS2Field(name: "design_capacity", type: .float32),
+        ROS2Field(name: "percentage", type: .float32),
+        ROS2Field(name: "power_supply_status", type: .uint8),
+        ROS2Field(name: "power_supply_health", type: .uint8),
+        ROS2Field(name: "power_supply_technology", type: .uint8),
+        ROS2Field(name: "present", type: .bool),
+        ROS2Field(name: "cell_voltage", type: .sequence(.float32, maxLength: nil)),
+        ROS2Field(name: "cell_temperature", type: .sequence(.float32, maxLength: nil)),
+        ROS2Field(name: "location", type: .string(maxLength: nil)),
+        ROS2Field(name: "serial_number", type: .string(maxLength: nil)),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "POWER_SUPPLY_STATUS_UNKNOWN", type: .uint8, value: "0"),
+        ROS2Constant(name: "POWER_SUPPLY_STATUS_CHARGING", type: .uint8, value: "1"),
+        ROS2Constant(name: "POWER_SUPPLY_STATUS_DISCHARGING", type: .uint8, value: "2"),
+        ROS2Constant(name: "POWER_SUPPLY_STATUS_NOT_CHARGING", type: .uint8, value: "3"),
+        ROS2Constant(name: "POWER_SUPPLY_STATUS_FULL", type: .uint8, value: "4"),
+        ROS2Constant(name: "POWER_SUPPLY_HEALTH_UNKNOWN", type: .uint8, value: "0"),
+        ROS2Constant(name: "POWER_SUPPLY_HEALTH_GOOD", type: .uint8, value: "1"),
+        ROS2Constant(name: "POWER_SUPPLY_HEALTH_OVERHEAT", type: .uint8, value: "2"),
+        ROS2Constant(name: "POWER_SUPPLY_HEALTH_DEAD", type: .uint8, value: "3"),
+        ROS2Constant(name: "POWER_SUPPLY_HEALTH_OVERVOLTAGE", type: .uint8, value: "4"),
+        ROS2Constant(name: "POWER_SUPPLY_HEALTH_UNSPEC_FAILURE", type: .uint8, value: "5"),
+        ROS2Constant(name: "POWER_SUPPLY_HEALTH_COLD", type: .uint8, value: "6"),
+        ROS2Constant(name: "POWER_SUPPLY_HEALTH_WATCHDOG_TIMER_EXPIRE", type: .uint8, value: "7"),
+        ROS2Constant(name: "POWER_SUPPLY_HEALTH_SAFETY_TIMER_EXPIRE", type: .uint8, value: "8"),
+        ROS2Constant(name: "POWER_SUPPLY_TECHNOLOGY_UNKNOWN", type: .uint8, value: "0"),
+        ROS2Constant(name: "POWER_SUPPLY_TECHNOLOGY_NIMH", type: .uint8, value: "1"),
+        ROS2Constant(name: "POWER_SUPPLY_TECHNOLOGY_LION", type: .uint8, value: "2"),
+        ROS2Constant(name: "POWER_SUPPLY_TECHNOLOGY_LIPO", type: .uint8, value: "3"),
+        ROS2Constant(name: "POWER_SUPPLY_TECHNOLOGY_LIFE", type: .uint8, value: "4"),
+        ROS2Constant(name: "POWER_SUPPLY_TECHNOLOGY_NICD", type: .uint8, value: "5"),
+        ROS2Constant(name: "POWER_SUPPLY_TECHNOLOGY_LIMN", type: .uint8, value: "6"),
+        ROS2Constant(name: "POWER_SUPPLY_TECHNOLOGY_TERNARY", type: .uint8, value: "7"),
+        ROS2Constant(name: "POWER_SUPPLY_TECHNOLOGY_VRLA", type: .uint8, value: "8"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .float(Double(voltage))
+        case 2: return .float(Double(temperature))
+        case 3: return .float(Double(current))
+        case 4: return .float(Double(charge))
+        case 5: return .float(Double(capacity))
+        case 6: return .float(Double(designCapacity))
+        case 7: return .float(Double(percentage))
+        case 8: return .uint(UInt64(powerSupplyStatus))
+        case 9: return .uint(UInt64(powerSupplyHealth))
+        case 10: return .uint(UInt64(powerSupplyTechnology))
+        case 11: return .bool(present)
+        case 12: return .array(ROS2ArrayValue(cellVoltage))
+        case 13: return .array(ROS2ArrayValue(cellTemperature))
+        case 14: return .string(location)
+        case 15: return .string(serialNumber)
+        default: return nil
+        }
     }
 }

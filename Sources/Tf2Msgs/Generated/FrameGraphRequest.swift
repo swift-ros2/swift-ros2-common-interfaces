@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// tf2_msgs/srv/FrameGraph_Request
-public struct FrameGraphRequest: ROS2Message, Equatable, Sendable {
+public struct FrameGraphRequest: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "tf2_msgs/srv/FrameGraph_Request",
         typeHash: "RIHS01_4cc565da6b64726d0b0be1ce20f3a3a695679b841a79abfca2fcdc94f562b08d"
@@ -20,4 +20,9 @@ public struct FrameGraphRequest: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         _ = try decoder.readUInt8()
     }
+
+    public static let rosTypeName = "tf2_msgs/srv/FrameGraph_Request"
+    public static let fields: [ROS2Field] = []
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? { nil }
 }

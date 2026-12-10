@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// nav_msgs/msg/TrajectoryPoint
-public struct TrajectoryPoint: ROS2Message, Equatable, Sendable {
+public struct TrajectoryPoint: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav_msgs/msg/TrajectoryPoint",
         typeHash: "RIHS01_f0861d4358bd21bf3fc1372a490ad3ae9cac4df45461f9f772cea2a9ad71587c"
@@ -47,5 +47,25 @@ public struct TrajectoryPoint: ROS2Message, Equatable, Sendable {
         self.velocity = try Twist(from: decoder)
         self.acceleration = try Accel(from: decoder)
         self.effort = try Wrench(from: decoder)
+    }
+
+    public static let rosTypeName = "nav_msgs/msg/TrajectoryPoint"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "pose", type: .message(Pose.self)),
+        ROS2Field(name: "velocity", type: .message(Twist.self)),
+        ROS2Field(name: "acceleration", type: .message(Accel.self)),
+        ROS2Field(name: "effort", type: .message(Wrench.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(pose)
+        case 2: return .message(velocity)
+        case 3: return .message(acceleration)
+        case 4: return .message(effort)
+        default: return nil
+        }
     }
 }

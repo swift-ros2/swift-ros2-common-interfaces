@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// nav_msgs/srv/LoadMap_Response
-public struct LoadMapResponse: ROS2Message, Equatable, Sendable {
+public struct LoadMapResponse: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav_msgs/srv/LoadMap_Response",
         typeHash: "RIHS01_e7970ddf9f58e10d34b5eae6d2baca31b2b3e2f2fe6d082b3aae2a5f92777b2a"
@@ -41,5 +41,26 @@ public struct LoadMapResponse: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.map = try OccupancyGrid(from: decoder)
         self.result = try decoder.readUInt8()
+    }
+
+    public static let rosTypeName = "nav_msgs/srv/LoadMap_Response"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "map", type: .message(OccupancyGrid.self)),
+        ROS2Field(name: "result", type: .uint8),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "RESULT_SUCCESS", type: .uint8, value: "0"),
+        ROS2Constant(name: "RESULT_MAP_DOES_NOT_EXIST", type: .uint8, value: "1"),
+        ROS2Constant(name: "RESULT_INVALID_MAP_DATA", type: .uint8, value: "2"),
+        ROS2Constant(name: "RESULT_INVALID_MAP_METADATA", type: .uint8, value: "3"),
+        ROS2Constant(name: "RESULT_UNDEFINED_FAILURE", type: .uint8, value: "255"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(map)
+        case 1: return .uint(UInt64(result))
+        default: return nil
+        }
     }
 }

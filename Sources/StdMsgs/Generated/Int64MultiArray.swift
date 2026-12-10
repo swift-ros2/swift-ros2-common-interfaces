@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// std_msgs/msg/Int64MultiArray
-public struct Int64MultiArray: ROS2Message, Equatable, Sendable {
+public struct Int64MultiArray: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "std_msgs/msg/Int64MultiArray",
         typeHash: "RIHS01_e60f9fe34d697f0939ad49d33158693c1277fbac0e2f04b7c2995dc21c89b422"
@@ -25,21 +25,25 @@ public struct Int64MultiArray: ROS2Message, Equatable, Sendable {
     public func encode(to encoder: CDREncoder) throws {
         try layout.encode(to: encoder)
         encoder.writeUInt32(UInt32(data.count))
-        for v in data {
-            encoder.writeInt64(v)
-        }
+        encoder.writeInt64Array(data)
     }
 
     public init(from decoder: CDRDecoder) throws {
         self.layout = try MultiArrayLayout(from: decoder)
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Int64] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readInt64())
-            }
-            self.data = out
+        self.data = try decoder.readInt64Array(count: decoder.readSequenceCount())
+    }
+
+    public static let rosTypeName = "std_msgs/msg/Int64MultiArray"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "layout", type: .message(MultiArrayLayout.self)),
+        ROS2Field(name: "data", type: .sequence(.int64, maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(layout)
+        case 1: return .array(ROS2ArrayValue(data))
+        default: return nil
         }
     }
 }

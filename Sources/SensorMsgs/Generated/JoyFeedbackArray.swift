@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/JoyFeedbackArray
-public struct JoyFeedbackArray: ROS2Message, Equatable, Sendable {
+public struct JoyFeedbackArray: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/JoyFeedbackArray",
         typeHash: "RIHS01_3287c32e1b688cae04555e465443df3cca7dae76ee4ebf85c4658d585037bcaa"
@@ -33,6 +33,18 @@ public struct JoyFeedbackArray: ROS2Message, Equatable, Sendable {
                 out.append(try JoyFeedback(from: decoder))
             }
             self.array = out
+        }
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/JoyFeedbackArray"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "array", type: .sequence(.message(JoyFeedback.self), maxLength: nil))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .array(ROS2ArrayValue(array))
+        default: return nil
         }
     }
 }

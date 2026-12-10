@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/RelativeHumidity
-public struct RelativeHumidity: ROS2Message, Equatable, Sendable {
+public struct RelativeHumidity: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/RelativeHumidity",
         typeHash: "RIHS01_8687c99b4fb393cb2e545e407b5ea7fd0b5d8960bcd849a0f86c544740138839"
@@ -36,5 +36,21 @@ public struct RelativeHumidity: ROS2Message, Equatable, Sendable {
         self.header = try Header(from: decoder)
         self.relativeHumidity = try decoder.readFloat64()
         self.variance = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/RelativeHumidity"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "relative_humidity", type: .float64),
+        ROS2Field(name: "variance", type: .float64),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .float(relativeHumidity)
+        case 2: return .float(variance)
+        default: return nil
+        }
     }
 }

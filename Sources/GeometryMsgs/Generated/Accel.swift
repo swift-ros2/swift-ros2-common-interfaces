@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/Accel
-public struct Accel: ROS2Message, Equatable, Sendable {
+public struct Accel: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/Accel",
         typeHash: "RIHS01_dc448243ded9b1fcbcca24aba0c22f013dae06c354ba2d849571c0a2a3f57ca0"
@@ -30,5 +30,19 @@ public struct Accel: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.linear = try Vector3(from: decoder)
         self.angular = try Vector3(from: decoder)
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/Accel"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "linear", type: .message(Vector3.self)),
+        ROS2Field(name: "angular", type: .message(Vector3.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(linear)
+        case 1: return .message(angular)
+        default: return nil
+        }
     }
 }

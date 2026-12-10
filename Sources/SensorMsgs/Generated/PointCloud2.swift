@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/PointCloud2
-public struct PointCloud2: ROS2Message, Equatable, Sendable {
+public struct PointCloud2: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/PointCloud2",
         typeHash: "RIHS01_9198cabf7da3796ae6fe19c4cb3bdd3525492988c70522628af5daa124bae2b5"
@@ -75,7 +75,35 @@ public struct PointCloud2: ROS2Message, Equatable, Sendable {
         self.isBigendian = try decoder.readBool()
         self.pointStep = try decoder.readUInt32()
         self.rowStep = try decoder.readUInt32()
-        self.data = Array(try decoder.readUInt8Sequence())
+        self.data = try decoder.readUInt8Array(count: decoder.readByteSequenceCount())
         self.isDense = try decoder.readBool()
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/PointCloud2"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "height", type: .uint32),
+        ROS2Field(name: "width", type: .uint32),
+        ROS2Field(name: "fields", type: .sequence(.message(PointField.self), maxLength: nil)),
+        ROS2Field(name: "is_bigendian", type: .bool),
+        ROS2Field(name: "point_step", type: .uint32),
+        ROS2Field(name: "row_step", type: .uint32),
+        ROS2Field(name: "data", type: .sequence(.uint8, maxLength: nil)),
+        ROS2Field(name: "is_dense", type: .bool),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .uint(UInt64(height))
+        case 2: return .uint(UInt64(width))
+        case 3: return .array(ROS2ArrayValue(fields))
+        case 4: return .bool(isBigendian)
+        case 5: return .uint(UInt64(pointStep))
+        case 6: return .uint(UInt64(rowStep))
+        case 7: return .array(ROS2ArrayValue(data))
+        case 8: return .bool(isDense)
+        default: return nil
+        }
     }
 }

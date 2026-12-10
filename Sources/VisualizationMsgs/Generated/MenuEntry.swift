@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// visualization_msgs/msg/MenuEntry
-public struct MenuEntry: ROS2Message, Equatable, Sendable {
+public struct MenuEntry: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "visualization_msgs/msg/MenuEntry",
         typeHash: "RIHS01_22170c387c70fd4236232ec902de8604e72ff027342c7c0f28ad9f68c64c51d6"
@@ -52,5 +52,30 @@ public struct MenuEntry: ROS2Message, Equatable, Sendable {
         self.title = try decoder.readString()
         self.command = try decoder.readString()
         self.commandType = try decoder.readUInt8()
+    }
+
+    public static let rosTypeName = "visualization_msgs/msg/MenuEntry"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "id", type: .uint32),
+        ROS2Field(name: "parent_id", type: .uint32),
+        ROS2Field(name: "title", type: .string(maxLength: nil)),
+        ROS2Field(name: "command", type: .string(maxLength: nil)),
+        ROS2Field(name: "command_type", type: .uint8),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "FEEDBACK", type: .uint8, value: "0"),
+        ROS2Constant(name: "ROSRUN", type: .uint8, value: "1"),
+        ROS2Constant(name: "ROSLAUNCH", type: .uint8, value: "2"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .uint(UInt64(id))
+        case 1: return .uint(UInt64(parentId))
+        case 2: return .string(title)
+        case 3: return .string(command)
+        case 4: return .uint(UInt64(commandType))
+        default: return nil
+        }
     }
 }

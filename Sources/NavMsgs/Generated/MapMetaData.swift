@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// nav_msgs/msg/MapMetaData
-public struct MapMetaData: ROS2Message, Equatable, Sendable {
+public struct MapMetaData: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav_msgs/msg/MapMetaData",
         typeHash: "RIHS01_2772d4b2000ef2b35dbaeb80fd3946c1369f817fb4f75677d916d27c17d763c8"
@@ -47,5 +47,25 @@ public struct MapMetaData: ROS2Message, Equatable, Sendable {
         self.width = try decoder.readUInt32()
         self.height = try decoder.readUInt32()
         self.origin = try Pose(from: decoder)
+    }
+
+    public static let rosTypeName = "nav_msgs/msg/MapMetaData"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "map_load_time", type: .message(Time.self)),
+        ROS2Field(name: "resolution", type: .float32),
+        ROS2Field(name: "width", type: .uint32),
+        ROS2Field(name: "height", type: .uint32),
+        ROS2Field(name: "origin", type: .message(Pose.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(mapLoadTime)
+        case 1: return .float(Double(resolution))
+        case 2: return .uint(UInt64(width))
+        case 3: return .uint(UInt64(height))
+        case 4: return .message(origin)
+        default: return nil
+        }
     }
 }

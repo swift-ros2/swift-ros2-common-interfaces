@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/PointField
-public struct PointField: ROS2Message, Equatable, Sendable {
+public struct PointField: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/PointField",
         typeHash: "RIHS01_5c6a4750728c2bcfbbf7037225b20b02d4429634732146b742dee1726637ef01"
@@ -63,5 +63,36 @@ public struct PointField: ROS2Message, Equatable, Sendable {
         self.offset = try decoder.readUInt32()
         self.datatype = try decoder.readUInt8()
         self.count = try decoder.readUInt32()
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/PointField"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "name", type: .string(maxLength: nil)),
+        ROS2Field(name: "offset", type: .uint32),
+        ROS2Field(name: "datatype", type: .uint8),
+        ROS2Field(name: "count", type: .uint32),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "INT8", type: .uint8, value: "1"),
+        ROS2Constant(name: "UINT8", type: .uint8, value: "2"),
+        ROS2Constant(name: "INT16", type: .uint8, value: "3"),
+        ROS2Constant(name: "UINT16", type: .uint8, value: "4"),
+        ROS2Constant(name: "INT32", type: .uint8, value: "5"),
+        ROS2Constant(name: "UINT32", type: .uint8, value: "6"),
+        ROS2Constant(name: "FLOAT32", type: .uint8, value: "7"),
+        ROS2Constant(name: "FLOAT64", type: .uint8, value: "8"),
+        ROS2Constant(name: "INT64", type: .uint8, value: "9"),
+        ROS2Constant(name: "UINT64", type: .uint8, value: "10"),
+        ROS2Constant(name: "BOOL", type: .uint8, value: "11"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(name)
+        case 1: return .uint(UInt64(offset))
+        case 2: return .uint(UInt64(datatype))
+        case 3: return .uint(UInt64(count))
+        default: return nil
+        }
     }
 }

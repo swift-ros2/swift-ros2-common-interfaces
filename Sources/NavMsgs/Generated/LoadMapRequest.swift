@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// nav_msgs/srv/LoadMap_Request
-public struct LoadMapRequest: ROS2Message, Equatable, Sendable {
+public struct LoadMapRequest: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav_msgs/srv/LoadMap_Request",
         typeHash: "RIHS01_0f8fe3aac433c977d7c2f8b57ab1c3a17677e24880d76919b69e4208e99f5132"
@@ -23,5 +23,17 @@ public struct LoadMapRequest: ROS2Message, Equatable, Sendable {
 
     public init(from decoder: CDRDecoder) throws {
         self.mapUrl = try decoder.readString()
+    }
+
+    public static let rosTypeName = "nav_msgs/srv/LoadMap_Request"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "map_url", type: .string(maxLength: nil))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(mapUrl)
+        default: return nil
+        }
     }
 }

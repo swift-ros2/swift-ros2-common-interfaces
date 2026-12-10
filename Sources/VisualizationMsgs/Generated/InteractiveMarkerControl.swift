@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// visualization_msgs/msg/InteractiveMarkerControl
-public struct InteractiveMarkerControl: ROS2Message, Equatable, Sendable {
+public struct InteractiveMarkerControl: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "visualization_msgs/msg/InteractiveMarkerControl",
         typeHash: "RIHS01_60e2fa36344f5f4791b24a809542a18bffd555f563550d4b22b3bbfc31ec0ed5"
@@ -99,5 +99,46 @@ public struct InteractiveMarkerControl: ROS2Message, Equatable, Sendable {
         }
         self.independentMarkerOrientation = try decoder.readBool()
         self.description = try decoder.readString()
+    }
+
+    public static let rosTypeName = "visualization_msgs/msg/InteractiveMarkerControl"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "name", type: .string(maxLength: nil)),
+        ROS2Field(name: "orientation", type: .message(Quaternion.self)),
+        ROS2Field(name: "orientation_mode", type: .uint8),
+        ROS2Field(name: "interaction_mode", type: .uint8),
+        ROS2Field(name: "always_visible", type: .bool),
+        ROS2Field(name: "markers", type: .sequence(.message(Marker.self), maxLength: nil)),
+        ROS2Field(name: "independent_marker_orientation", type: .bool),
+        ROS2Field(name: "description", type: .string(maxLength: nil)),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "INHERIT", type: .uint8, value: "0"),
+        ROS2Constant(name: "FIXED", type: .uint8, value: "1"),
+        ROS2Constant(name: "VIEW_FACING", type: .uint8, value: "2"),
+        ROS2Constant(name: "NONE", type: .uint8, value: "0"),
+        ROS2Constant(name: "MENU", type: .uint8, value: "1"),
+        ROS2Constant(name: "BUTTON", type: .uint8, value: "2"),
+        ROS2Constant(name: "MOVE_AXIS", type: .uint8, value: "3"),
+        ROS2Constant(name: "MOVE_PLANE", type: .uint8, value: "4"),
+        ROS2Constant(name: "ROTATE_AXIS", type: .uint8, value: "5"),
+        ROS2Constant(name: "MOVE_ROTATE", type: .uint8, value: "6"),
+        ROS2Constant(name: "MOVE_3D", type: .uint8, value: "7"),
+        ROS2Constant(name: "ROTATE_3D", type: .uint8, value: "8"),
+        ROS2Constant(name: "MOVE_ROTATE_3D", type: .uint8, value: "9"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(name)
+        case 1: return .message(orientation)
+        case 2: return .uint(UInt64(orientationMode))
+        case 3: return .uint(UInt64(interactionMode))
+        case 4: return .bool(alwaysVisible)
+        case 5: return .array(ROS2ArrayValue(markers))
+        case 6: return .bool(independentMarkerOrientation)
+        case 7: return .string(description)
+        default: return nil
+        }
     }
 }

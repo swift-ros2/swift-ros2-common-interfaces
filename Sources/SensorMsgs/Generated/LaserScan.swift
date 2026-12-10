@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/LaserScan
-public struct LaserScan: ROS2Message, Equatable, Sendable {
+public struct LaserScan: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/LaserScan",
         typeHash: "RIHS01_64c191398013af96509d518dac71d5164f9382553fce5c1f8cca5be7924bd828"
@@ -57,13 +57,9 @@ public struct LaserScan: ROS2Message, Equatable, Sendable {
         encoder.writeFloat32(rangeMin)
         encoder.writeFloat32(rangeMax)
         encoder.writeUInt32(UInt32(ranges.count))
-        for v in ranges {
-            encoder.writeFloat32(v)
-        }
+        encoder.writeFloat32Array(ranges)
         encoder.writeUInt32(UInt32(intensities.count))
-        for v in intensities {
-            encoder.writeFloat32(v)
-        }
+        encoder.writeFloat32Array(intensities)
     }
 
     public init(from decoder: CDRDecoder) throws {
@@ -75,23 +71,37 @@ public struct LaserScan: ROS2Message, Equatable, Sendable {
         self.scanTime = try decoder.readFloat32()
         self.rangeMin = try decoder.readFloat32()
         self.rangeMax = try decoder.readFloat32()
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Float] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readFloat32())
-            }
-            self.ranges = out
-        }
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Float] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readFloat32())
-            }
-            self.intensities = out
+        self.ranges = try decoder.readFloat32Array(count: decoder.readSequenceCount())
+        self.intensities = try decoder.readFloat32Array(count: decoder.readSequenceCount())
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/LaserScan"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "angle_min", type: .float32),
+        ROS2Field(name: "angle_max", type: .float32),
+        ROS2Field(name: "angle_increment", type: .float32),
+        ROS2Field(name: "time_increment", type: .float32),
+        ROS2Field(name: "scan_time", type: .float32),
+        ROS2Field(name: "range_min", type: .float32),
+        ROS2Field(name: "range_max", type: .float32),
+        ROS2Field(name: "ranges", type: .sequence(.float32, maxLength: nil)),
+        ROS2Field(name: "intensities", type: .sequence(.float32, maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .float(Double(angleMin))
+        case 2: return .float(Double(angleMax))
+        case 3: return .float(Double(angleIncrement))
+        case 4: return .float(Double(timeIncrement))
+        case 5: return .float(Double(scanTime))
+        case 6: return .float(Double(rangeMin))
+        case 7: return .float(Double(rangeMax))
+        case 8: return .array(ROS2ArrayValue(ranges))
+        case 9: return .array(ROS2ArrayValue(intensities))
+        default: return nil
         }
     }
 }

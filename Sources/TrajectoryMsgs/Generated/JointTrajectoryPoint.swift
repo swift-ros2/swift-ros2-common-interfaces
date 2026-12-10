@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// trajectory_msgs/msg/JointTrajectoryPoint
-public struct JointTrajectoryPoint: ROS2Message, Equatable, Sendable {
+public struct JointTrajectoryPoint: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "trajectory_msgs/msg/JointTrajectoryPoint",
         typeHash: "RIHS01_de8907036d8bd45aac6f30cc9044a3d4a329c42cbf719aff7d95a584cfa532d7"
@@ -34,61 +34,41 @@ public struct JointTrajectoryPoint: ROS2Message, Equatable, Sendable {
 
     public func encode(to encoder: CDREncoder) throws {
         encoder.writeUInt32(UInt32(positions.count))
-        for v in positions {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(positions)
         encoder.writeUInt32(UInt32(velocities.count))
-        for v in velocities {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(velocities)
         encoder.writeUInt32(UInt32(accelerations.count))
-        for v in accelerations {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(accelerations)
         encoder.writeUInt32(UInt32(effort.count))
-        for v in effort {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(effort)
         try timeFromStart.encode(to: encoder)
     }
 
     public init(from decoder: CDRDecoder) throws {
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Double] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readFloat64())
-            }
-            self.positions = out
-        }
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Double] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readFloat64())
-            }
-            self.velocities = out
-        }
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Double] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readFloat64())
-            }
-            self.accelerations = out
-        }
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Double] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readFloat64())
-            }
-            self.effort = out
-        }
+        self.positions = try decoder.readFloat64Array(count: decoder.readSequenceCount())
+        self.velocities = try decoder.readFloat64Array(count: decoder.readSequenceCount())
+        self.accelerations = try decoder.readFloat64Array(count: decoder.readSequenceCount())
+        self.effort = try decoder.readFloat64Array(count: decoder.readSequenceCount())
         self.timeFromStart = try DurationMsg(from: decoder)
+    }
+
+    public static let rosTypeName = "trajectory_msgs/msg/JointTrajectoryPoint"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "positions", type: .sequence(.float64, maxLength: nil)),
+        ROS2Field(name: "velocities", type: .sequence(.float64, maxLength: nil)),
+        ROS2Field(name: "accelerations", type: .sequence(.float64, maxLength: nil)),
+        ROS2Field(name: "effort", type: .sequence(.float64, maxLength: nil)),
+        ROS2Field(name: "time_from_start", type: .message(DurationMsg.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .array(ROS2ArrayValue(positions))
+        case 1: return .array(ROS2ArrayValue(velocities))
+        case 2: return .array(ROS2ArrayValue(accelerations))
+        case 3: return .array(ROS2ArrayValue(effort))
+        case 4: return .message(timeFromStart)
+        default: return nil
+        }
     }
 }

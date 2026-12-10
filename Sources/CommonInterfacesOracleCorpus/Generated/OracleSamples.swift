@@ -26,787 +26,808 @@ struct OracleSample {
     let reencode: (Data) throws -> Data
 }
 
+/// One generated type: an ``OracleSample`` whose codecs take the message schemas of a
+/// distribution (nil: the default, Jazzy).
+struct OracleType {
+    let rosName: String
+    let distributions: Set<String>
+    let encode: (ROS2Distro?) throws -> Data
+    let reencode: (Data, ROS2Distro?) throws -> Data
+
+    func sample(schema: ROS2Distro?) -> OracleSample {
+        OracleSample(
+            rosName: rosName, distributions: distributions, encode: { try encode(schema) },
+            reencode: { try reencode($0, schema) })
+    }
+}
+
 /// The samples of this run.
 enum OracleSamples {
     /// Every distribution this run read IDL for.
     static let distributions: Set<String> = ["humble", "jazzy", "kilted", "lyrical"]
 
-    /// The samples of the types `distro` has, or nil when this run read no IDL for
-    /// `distro`. Without Rolling IDL, Rolling has the Lyrical samples: generated types
-    /// give Rolling the modern (Lyrical) hash.
+    /// The samples of the types `distro` has, encoded and decoded with the message
+    /// schemas of `distro`, or nil when this run read no IDL for `distro`. Without
+    /// Rolling IDL, Rolling has the Lyrical samples: generated types give
+    /// Rolling the Lyrical shape and hash.
     static func samples(for distro: String) -> [OracleSample]? {
         let source = distro == "rolling" && !distributions.contains("rolling") ? "lyrical" : distro
         guard distributions.contains(source) else { return nil }
-        return all.filter { $0.distributions.contains(source) }
+        let schema = ROS2Distro(rawValue: distro)
+        return types.filter { $0.distributions.contains(source) }.map { $0.sample(schema: schema) }
     }
 
-    /// Every sample, in ROS-name order.
-    static let all: [OracleSample] = [
-        OracleSample(
+    /// Every sample, in ROS-name order, with the default (Jazzy) schemas.
+    static let all: [OracleSample] = types.map { $0.sample(schema: nil) }
+
+    /// Every type, in ROS-name order.
+    static let types: [OracleType] = [
+        OracleType(
             rosName: "diagnostic_msgs/msg/DiagnosticArray",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(DiagnosticArray.oracleSample()) },
-            reencode: { try oracleReencode(DiagnosticArray.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(DiagnosticArray.oracleSample(), $0) },
+            reencode: { try oracleReencode(DiagnosticArray.self, $0, $1) }),
+        OracleType(
             rosName: "diagnostic_msgs/msg/DiagnosticStatus",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(DiagnosticStatus.oracleSample()) },
-            reencode: { try oracleReencode(DiagnosticStatus.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(DiagnosticStatus.oracleSample(), $0) },
+            reencode: { try oracleReencode(DiagnosticStatus.self, $0, $1) }),
+        OracleType(
             rosName: "diagnostic_msgs/msg/KeyValue",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(KeyValue.oracleSample()) },
-            reencode: { try oracleReencode(KeyValue.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(KeyValue.oracleSample(), $0) },
+            reencode: { try oracleReencode(KeyValue.self, $0, $1) }),
+        OracleType(
             rosName: "diagnostic_msgs/srv/AddDiagnostics_Request",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(AddDiagnosticsRequest.oracleSample()) },
-            reencode: { try oracleReencode(AddDiagnosticsRequest.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(AddDiagnosticsRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(AddDiagnosticsRequest.self, $0, $1) }),
+        OracleType(
             rosName: "diagnostic_msgs/srv/AddDiagnostics_Response",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(AddDiagnosticsResponse.oracleSample()) },
-            reencode: { try oracleReencode(AddDiagnosticsResponse.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(AddDiagnosticsResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(AddDiagnosticsResponse.self, $0, $1) }),
+        OracleType(
             rosName: "diagnostic_msgs/srv/SelfTest_Request",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(SelfTestRequest.oracleSample()) },
-            reencode: { try oracleReencode(SelfTestRequest.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(SelfTestRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(SelfTestRequest.self, $0, $1) }),
+        OracleType(
             rosName: "diagnostic_msgs/srv/SelfTest_Response",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(SelfTestResponse.oracleSample()) },
-            reencode: { try oracleReencode(SelfTestResponse.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(SelfTestResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(SelfTestResponse.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/Accel",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Accel.oracleSample()) },
-            reencode: { try oracleReencode(Accel.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Accel.oracleSample(), $0) },
+            reencode: { try oracleReencode(Accel.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/AccelStamped",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(AccelStamped.oracleSample()) },
-            reencode: { try oracleReencode(AccelStamped.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(AccelStamped.oracleSample(), $0) },
+            reencode: { try oracleReencode(AccelStamped.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/AccelWithCovariance",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(AccelWithCovariance.oracleSample()) },
-            reencode: { try oracleReencode(AccelWithCovariance.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(AccelWithCovariance.oracleSample(), $0) },
+            reencode: { try oracleReencode(AccelWithCovariance.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/AccelWithCovarianceStamped",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(AccelWithCovarianceStamped.oracleSample()) },
-            reencode: { try oracleReencode(AccelWithCovarianceStamped.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(AccelWithCovarianceStamped.oracleSample(), $0) },
+            reencode: { try oracleReencode(AccelWithCovarianceStamped.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/Inertia",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Inertia.oracleSample()) },
-            reencode: { try oracleReencode(Inertia.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Inertia.oracleSample(), $0) },
+            reencode: { try oracleReencode(Inertia.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/InertiaStamped",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(InertiaStamped.oracleSample()) },
-            reencode: { try oracleReencode(InertiaStamped.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(InertiaStamped.oracleSample(), $0) },
+            reencode: { try oracleReencode(InertiaStamped.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/Point",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Point.oracleSample()) },
-            reencode: { try oracleReencode(Point.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Point.oracleSample(), $0) },
+            reencode: { try oracleReencode(Point.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/Point32",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Point32.oracleSample()) },
-            reencode: { try oracleReencode(Point32.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Point32.oracleSample(), $0) },
+            reencode: { try oracleReencode(Point32.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/PointStamped",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(PointStamped.oracleSample()) },
-            reencode: { try oracleReencode(PointStamped.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(PointStamped.oracleSample(), $0) },
+            reencode: { try oracleReencode(PointStamped.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/Polygon",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Polygon.oracleSample()) },
-            reencode: { try oracleReencode(Polygon.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Polygon.oracleSample(), $0) },
+            reencode: { try oracleReencode(Polygon.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/PolygonInstance",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(PolygonInstance.oracleSample()) },
-            reencode: { try oracleReencode(PolygonInstance.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(PolygonInstance.oracleSample(), $0) },
+            reencode: { try oracleReencode(PolygonInstance.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/PolygonInstanceStamped",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(PolygonInstanceStamped.oracleSample()) },
-            reencode: { try oracleReencode(PolygonInstanceStamped.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(PolygonInstanceStamped.oracleSample(), $0) },
+            reencode: { try oracleReencode(PolygonInstanceStamped.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/PolygonStamped",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(PolygonStamped.oracleSample()) },
-            reencode: { try oracleReencode(PolygonStamped.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(PolygonStamped.oracleSample(), $0) },
+            reencode: { try oracleReencode(PolygonStamped.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/Pose",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Pose.oracleSample()) },
-            reencode: { try oracleReencode(Pose.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Pose.oracleSample(), $0) },
+            reencode: { try oracleReencode(Pose.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/Pose2D",
             distributions: ["humble", "jazzy", "kilted"],
-            encode: { try oracleEncode(Pose2D.oracleSample()) },
-            reencode: { try oracleReencode(Pose2D.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Pose2D.oracleSample(), $0) },
+            reencode: { try oracleReencode(Pose2D.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/PoseArray",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(PoseArray.oracleSample()) },
-            reencode: { try oracleReencode(PoseArray.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(PoseArray.oracleSample(), $0) },
+            reencode: { try oracleReencode(PoseArray.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/PoseStamped",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(PoseStamped.oracleSample()) },
-            reencode: { try oracleReencode(PoseStamped.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(PoseStamped.oracleSample(), $0) },
+            reencode: { try oracleReencode(PoseStamped.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/PoseWithCovariance",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(PoseWithCovariance.oracleSample()) },
-            reencode: { try oracleReencode(PoseWithCovariance.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(PoseWithCovariance.oracleSample(), $0) },
+            reencode: { try oracleReencode(PoseWithCovariance.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/PoseWithCovarianceStamped",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(PoseWithCovarianceStamped.oracleSample()) },
-            reencode: { try oracleReencode(PoseWithCovarianceStamped.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(PoseWithCovarianceStamped.oracleSample(), $0) },
+            reencode: { try oracleReencode(PoseWithCovarianceStamped.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/Quaternion",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Quaternion.oracleSample()) },
-            reencode: { try oracleReencode(Quaternion.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Quaternion.oracleSample(), $0) },
+            reencode: { try oracleReencode(Quaternion.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/QuaternionStamped",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(QuaternionStamped.oracleSample()) },
-            reencode: { try oracleReencode(QuaternionStamped.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(QuaternionStamped.oracleSample(), $0) },
+            reencode: { try oracleReencode(QuaternionStamped.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/Transform",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Transform.oracleSample()) },
-            reencode: { try oracleReencode(Transform.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Transform.oracleSample(), $0) },
+            reencode: { try oracleReencode(Transform.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/TransformStamped",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(TransformStamped.oracleSample()) },
-            reencode: { try oracleReencode(TransformStamped.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(TransformStamped.oracleSample(), $0) },
+            reencode: { try oracleReencode(TransformStamped.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/Twist",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Twist.oracleSample()) },
-            reencode: { try oracleReencode(Twist.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Twist.oracleSample(), $0) },
+            reencode: { try oracleReencode(Twist.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/TwistStamped",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(TwistStamped.oracleSample()) },
-            reencode: { try oracleReencode(TwistStamped.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(TwistStamped.oracleSample(), $0) },
+            reencode: { try oracleReencode(TwistStamped.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/TwistWithCovariance",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(TwistWithCovariance.oracleSample()) },
-            reencode: { try oracleReencode(TwistWithCovariance.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(TwistWithCovariance.oracleSample(), $0) },
+            reencode: { try oracleReencode(TwistWithCovariance.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/TwistWithCovarianceStamped",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(TwistWithCovarianceStamped.oracleSample()) },
-            reencode: { try oracleReencode(TwistWithCovarianceStamped.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(TwistWithCovarianceStamped.oracleSample(), $0) },
+            reencode: { try oracleReencode(TwistWithCovarianceStamped.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/Vector3",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Vector3.oracleSample()) },
-            reencode: { try oracleReencode(Vector3.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Vector3.oracleSample(), $0) },
+            reencode: { try oracleReencode(Vector3.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/Vector3Stamped",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Vector3Stamped.oracleSample()) },
-            reencode: { try oracleReencode(Vector3Stamped.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Vector3Stamped.oracleSample(), $0) },
+            reencode: { try oracleReencode(Vector3Stamped.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/VelocityStamped",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(VelocityStamped.oracleSample()) },
-            reencode: { try oracleReencode(VelocityStamped.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(VelocityStamped.oracleSample(), $0) },
+            reencode: { try oracleReencode(VelocityStamped.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/VelocityWithCovarianceStamped",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(VelocityWithCovarianceStamped.oracleSample()) },
-            reencode: { try oracleReencode(VelocityWithCovarianceStamped.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(VelocityWithCovarianceStamped.oracleSample(), $0) },
+            reencode: { try oracleReencode(VelocityWithCovarianceStamped.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/Wrench",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Wrench.oracleSample()) },
-            reencode: { try oracleReencode(Wrench.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Wrench.oracleSample(), $0) },
+            reencode: { try oracleReencode(Wrench.self, $0, $1) }),
+        OracleType(
             rosName: "geometry_msgs/msg/WrenchStamped",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(WrenchStamped.oracleSample()) },
-            reencode: { try oracleReencode(WrenchStamped.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(WrenchStamped.oracleSample(), $0) },
+            reencode: { try oracleReencode(WrenchStamped.self, $0, $1) }),
+        OracleType(
             rosName: "nav_msgs/msg/Goals",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Goals.oracleSample()) },
-            reencode: { try oracleReencode(Goals.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Goals.oracleSample(), $0) },
+            reencode: { try oracleReencode(Goals.self, $0, $1) }),
+        OracleType(
             rosName: "nav_msgs/msg/GridCells",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(GridCells.oracleSample()) },
-            reencode: { try oracleReencode(GridCells.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(GridCells.oracleSample(), $0) },
+            reencode: { try oracleReencode(GridCells.self, $0, $1) }),
+        OracleType(
             rosName: "nav_msgs/msg/MapMetaData",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(MapMetaData.oracleSample()) },
-            reencode: { try oracleReencode(MapMetaData.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(MapMetaData.oracleSample(), $0) },
+            reencode: { try oracleReencode(MapMetaData.self, $0, $1) }),
+        OracleType(
             rosName: "nav_msgs/msg/OccupancyGrid",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(OccupancyGrid.oracleSample()) },
-            reencode: { try oracleReencode(OccupancyGrid.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(OccupancyGrid.oracleSample(), $0) },
+            reencode: { try oracleReencode(OccupancyGrid.self, $0, $1) }),
+        OracleType(
             rosName: "nav_msgs/msg/Odometry",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Odometry.oracleSample()) },
-            reencode: { try oracleReencode(Odometry.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Odometry.oracleSample(), $0) },
+            reencode: { try oracleReencode(Odometry.self, $0, $1) }),
+        OracleType(
             rosName: "nav_msgs/msg/Path",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Path.oracleSample()) },
-            reencode: { try oracleReencode(Path.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Path.oracleSample(), $0) },
+            reencode: { try oracleReencode(Path.self, $0, $1) }),
+        OracleType(
             rosName: "nav_msgs/msg/Trajectory",
             distributions: ["jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Trajectory.oracleSample()) },
-            reencode: { try oracleReencode(Trajectory.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Trajectory.oracleSample(), $0) },
+            reencode: { try oracleReencode(Trajectory.self, $0, $1) }),
+        OracleType(
             rosName: "nav_msgs/msg/TrajectoryPoint",
             distributions: ["jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(TrajectoryPoint.oracleSample()) },
-            reencode: { try oracleReencode(TrajectoryPoint.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(TrajectoryPoint.oracleSample(), $0) },
+            reencode: { try oracleReencode(TrajectoryPoint.self, $0, $1) }),
+        OracleType(
             rosName: "nav_msgs/srv/GetMap_Request",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(GetMapRequest.oracleSample()) },
-            reencode: { try oracleReencode(GetMapRequest.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(GetMapRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(GetMapRequest.self, $0, $1) }),
+        OracleType(
             rosName: "nav_msgs/srv/GetMap_Response",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(GetMapResponse.oracleSample()) },
-            reencode: { try oracleReencode(GetMapResponse.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(GetMapResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(GetMapResponse.self, $0, $1) }),
+        OracleType(
             rosName: "nav_msgs/srv/GetPlan_Request",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(GetPlanRequest.oracleSample()) },
-            reencode: { try oracleReencode(GetPlanRequest.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(GetPlanRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(GetPlanRequest.self, $0, $1) }),
+        OracleType(
             rosName: "nav_msgs/srv/GetPlan_Response",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(GetPlanResponse.oracleSample()) },
-            reencode: { try oracleReencode(GetPlanResponse.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(GetPlanResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(GetPlanResponse.self, $0, $1) }),
+        OracleType(
             rosName: "nav_msgs/srv/LoadMap_Request",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(LoadMapRequest.oracleSample()) },
-            reencode: { try oracleReencode(LoadMapRequest.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(LoadMapRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(LoadMapRequest.self, $0, $1) }),
+        OracleType(
             rosName: "nav_msgs/srv/LoadMap_Response",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(LoadMapResponse.oracleSample()) },
-            reencode: { try oracleReencode(LoadMapResponse.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(LoadMapResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(LoadMapResponse.self, $0, $1) }),
+        OracleType(
             rosName: "nav_msgs/srv/SetMap_Request",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(SetMapRequest.oracleSample()) },
-            reencode: { try oracleReencode(SetMapRequest.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(SetMapRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(SetMapRequest.self, $0, $1) }),
+        OracleType(
             rosName: "nav_msgs/srv/SetMap_Response",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(SetMapResponse.oracleSample()) },
-            reencode: { try oracleReencode(SetMapResponse.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(SetMapResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(SetMapResponse.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/BatteryState",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(BatteryState.oracleSample()) },
-            reencode: { try oracleReencode(BatteryState.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(BatteryState.oracleSample(), $0) },
+            reencode: { try oracleReencode(BatteryState.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/CameraInfo",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(CameraInfo.oracleSample()) },
-            reencode: { try oracleReencode(CameraInfo.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(CameraInfo.oracleSample(), $0) },
+            reencode: { try oracleReencode(CameraInfo.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/ChannelFloat32",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(ChannelFloat32.oracleSample()) },
-            reencode: { try oracleReencode(ChannelFloat32.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(ChannelFloat32.oracleSample(), $0) },
+            reencode: { try oracleReencode(ChannelFloat32.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/CompressedImage",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(CompressedImage.oracleSample()) },
-            reencode: { try oracleReencode(CompressedImage.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(CompressedImage.oracleSample(), $0) },
+            reencode: { try oracleReencode(CompressedImage.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/FluidPressure",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(FluidPressure.oracleSample()) },
-            reencode: { try oracleReencode(FluidPressure.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(FluidPressure.oracleSample(), $0) },
+            reencode: { try oracleReencode(FluidPressure.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/Illuminance",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Illuminance.oracleSample()) },
-            reencode: { try oracleReencode(Illuminance.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Illuminance.oracleSample(), $0) },
+            reencode: { try oracleReencode(Illuminance.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/Image",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Image.oracleSample()) },
-            reencode: { try oracleReencode(Image.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Image.oracleSample(), $0) },
+            reencode: { try oracleReencode(Image.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/Imu",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Imu.oracleSample()) },
-            reencode: { try oracleReencode(Imu.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Imu.oracleSample(), $0) },
+            reencode: { try oracleReencode(Imu.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/JointState",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(JointState.oracleSample()) },
-            reencode: { try oracleReencode(JointState.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(JointState.oracleSample(), $0) },
+            reencode: { try oracleReencode(JointState.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/Joy",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Joy.oracleSample()) },
-            reencode: { try oracleReencode(Joy.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Joy.oracleSample(), $0) },
+            reencode: { try oracleReencode(Joy.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/JoyFeedback",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(JoyFeedback.oracleSample()) },
-            reencode: { try oracleReencode(JoyFeedback.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(JoyFeedback.oracleSample(), $0) },
+            reencode: { try oracleReencode(JoyFeedback.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/JoyFeedbackArray",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(JoyFeedbackArray.oracleSample()) },
-            reencode: { try oracleReencode(JoyFeedbackArray.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(JoyFeedbackArray.oracleSample(), $0) },
+            reencode: { try oracleReencode(JoyFeedbackArray.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/LaserEcho",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(LaserEcho.oracleSample()) },
-            reencode: { try oracleReencode(LaserEcho.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(LaserEcho.oracleSample(), $0) },
+            reencode: { try oracleReencode(LaserEcho.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/LaserScan",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(LaserScan.oracleSample()) },
-            reencode: { try oracleReencode(LaserScan.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(LaserScan.oracleSample(), $0) },
+            reencode: { try oracleReencode(LaserScan.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/MagneticField",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(MagneticField.oracleSample()) },
-            reencode: { try oracleReencode(MagneticField.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(MagneticField.oracleSample(), $0) },
+            reencode: { try oracleReencode(MagneticField.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/MultiDOFJointState",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(MultiDOFJointState.oracleSample()) },
-            reencode: { try oracleReencode(MultiDOFJointState.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(MultiDOFJointState.oracleSample(), $0) },
+            reencode: { try oracleReencode(MultiDOFJointState.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/MultiEchoLaserScan",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(MultiEchoLaserScan.oracleSample()) },
-            reencode: { try oracleReencode(MultiEchoLaserScan.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(MultiEchoLaserScan.oracleSample(), $0) },
+            reencode: { try oracleReencode(MultiEchoLaserScan.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/NavSatFix",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(NavSatFix.oracleSample()) },
-            reencode: { try oracleReencode(NavSatFix.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(NavSatFix.oracleSample(), $0) },
+            reencode: { try oracleReencode(NavSatFix.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/NavSatStatus",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(NavSatStatus.oracleSample()) },
-            reencode: { try oracleReencode(NavSatStatus.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(NavSatStatus.oracleSample(), $0) },
+            reencode: { try oracleReencode(NavSatStatus.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/PointCloud",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(PointCloud.oracleSample()) },
-            reencode: { try oracleReencode(PointCloud.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(PointCloud.oracleSample(), $0) },
+            reencode: { try oracleReencode(PointCloud.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/PointCloud2",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(PointCloud2.oracleSample()) },
-            reencode: { try oracleReencode(PointCloud2.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(PointCloud2.oracleSample(), $0) },
+            reencode: { try oracleReencode(PointCloud2.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/PointField",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(PointField.oracleSample()) },
-            reencode: { try oracleReencode(PointField.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(PointField.oracleSample(), $0) },
+            reencode: { try oracleReencode(PointField.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/Range",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(RangeMsg.oracleSample()) },
-            reencode: { try oracleReencode(RangeMsg.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(RangeMsg.oracleSample(), $0) },
+            reencode: { try oracleReencode(RangeMsg.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/RegionOfInterest",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(RegionOfInterest.oracleSample()) },
-            reencode: { try oracleReencode(RegionOfInterest.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(RegionOfInterest.oracleSample(), $0) },
+            reencode: { try oracleReencode(RegionOfInterest.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/RelativeHumidity",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(RelativeHumidity.oracleSample()) },
-            reencode: { try oracleReencode(RelativeHumidity.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(RelativeHumidity.oracleSample(), $0) },
+            reencode: { try oracleReencode(RelativeHumidity.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/Temperature",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Temperature.oracleSample()) },
-            reencode: { try oracleReencode(Temperature.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Temperature.oracleSample(), $0) },
+            reencode: { try oracleReencode(Temperature.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/msg/TimeReference",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(TimeReference.oracleSample()) },
-            reencode: { try oracleReencode(TimeReference.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(TimeReference.oracleSample(), $0) },
+            reencode: { try oracleReencode(TimeReference.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/srv/SetCameraInfo_Request",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(SetCameraInfoRequest.oracleSample()) },
-            reencode: { try oracleReencode(SetCameraInfoRequest.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(SetCameraInfoRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(SetCameraInfoRequest.self, $0, $1) }),
+        OracleType(
             rosName: "sensor_msgs/srv/SetCameraInfo_Response",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(SetCameraInfoResponse.oracleSample()) },
-            reencode: { try oracleReencode(SetCameraInfoResponse.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(SetCameraInfoResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(SetCameraInfoResponse.self, $0, $1) }),
+        OracleType(
             rosName: "shape_msgs/msg/Mesh",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Mesh.oracleSample()) },
-            reencode: { try oracleReencode(Mesh.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Mesh.oracleSample(), $0) },
+            reencode: { try oracleReencode(Mesh.self, $0, $1) }),
+        OracleType(
             rosName: "shape_msgs/msg/MeshTriangle",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(MeshTriangle.oracleSample()) },
-            reencode: { try oracleReencode(MeshTriangle.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(MeshTriangle.oracleSample(), $0) },
+            reencode: { try oracleReencode(MeshTriangle.self, $0, $1) }),
+        OracleType(
             rosName: "shape_msgs/msg/Plane",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Plane.oracleSample()) },
-            reencode: { try oracleReencode(Plane.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Plane.oracleSample(), $0) },
+            reencode: { try oracleReencode(Plane.self, $0, $1) }),
+        OracleType(
             rosName: "shape_msgs/msg/SolidPrimitive",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(SolidPrimitive.oracleSample()) },
-            reencode: { try oracleReencode(SolidPrimitive.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(SolidPrimitive.oracleSample(), $0) },
+            reencode: { try oracleReencode(SolidPrimitive.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Bool",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(BoolMsg.oracleSample()) },
-            reencode: { try oracleReencode(BoolMsg.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(BoolMsg.oracleSample(), $0) },
+            reencode: { try oracleReencode(BoolMsg.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Byte",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Byte.oracleSample()) },
-            reencode: { try oracleReencode(Byte.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Byte.oracleSample(), $0) },
+            reencode: { try oracleReencode(Byte.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/ByteMultiArray",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(ByteMultiArray.oracleSample()) },
-            reencode: { try oracleReencode(ByteMultiArray.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(ByteMultiArray.oracleSample(), $0) },
+            reencode: { try oracleReencode(ByteMultiArray.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Char",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Char.oracleSample()) },
-            reencode: { try oracleReencode(Char.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Char.oracleSample(), $0) },
+            reencode: { try oracleReencode(Char.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/ColorRGBA",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(ColorRGBA.oracleSample()) },
-            reencode: { try oracleReencode(ColorRGBA.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(ColorRGBA.oracleSample(), $0) },
+            reencode: { try oracleReencode(ColorRGBA.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Empty",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(EmptyMsg.oracleSample()) },
-            reencode: { try oracleReencode(EmptyMsg.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(EmptyMsg.oracleSample(), $0) },
+            reencode: { try oracleReencode(EmptyMsg.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Float32",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Float32Msg.oracleSample()) },
-            reencode: { try oracleReencode(Float32Msg.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Float32Msg.oracleSample(), $0) },
+            reencode: { try oracleReencode(Float32Msg.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Float32MultiArray",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Float32MultiArray.oracleSample()) },
-            reencode: { try oracleReencode(Float32MultiArray.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Float32MultiArray.oracleSample(), $0) },
+            reencode: { try oracleReencode(Float32MultiArray.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Float64",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Float64Msg.oracleSample()) },
-            reencode: { try oracleReencode(Float64Msg.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Float64Msg.oracleSample(), $0) },
+            reencode: { try oracleReencode(Float64Msg.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Float64MultiArray",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Float64MultiArray.oracleSample()) },
-            reencode: { try oracleReencode(Float64MultiArray.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Float64MultiArray.oracleSample(), $0) },
+            reencode: { try oracleReencode(Float64MultiArray.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Header",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Header.oracleSample()) },
-            reencode: { try oracleReencode(Header.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Header.oracleSample(), $0) },
+            reencode: { try oracleReencode(Header.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Int16",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Int16Msg.oracleSample()) },
-            reencode: { try oracleReencode(Int16Msg.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Int16Msg.oracleSample(), $0) },
+            reencode: { try oracleReencode(Int16Msg.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Int16MultiArray",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Int16MultiArray.oracleSample()) },
-            reencode: { try oracleReencode(Int16MultiArray.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Int16MultiArray.oracleSample(), $0) },
+            reencode: { try oracleReencode(Int16MultiArray.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Int32",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Int32Msg.oracleSample()) },
-            reencode: { try oracleReencode(Int32Msg.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Int32Msg.oracleSample(), $0) },
+            reencode: { try oracleReencode(Int32Msg.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Int32MultiArray",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Int32MultiArray.oracleSample()) },
-            reencode: { try oracleReencode(Int32MultiArray.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Int32MultiArray.oracleSample(), $0) },
+            reencode: { try oracleReencode(Int32MultiArray.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Int64",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Int64Msg.oracleSample()) },
-            reencode: { try oracleReencode(Int64Msg.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Int64Msg.oracleSample(), $0) },
+            reencode: { try oracleReencode(Int64Msg.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Int64MultiArray",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Int64MultiArray.oracleSample()) },
-            reencode: { try oracleReencode(Int64MultiArray.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Int64MultiArray.oracleSample(), $0) },
+            reencode: { try oracleReencode(Int64MultiArray.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Int8",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Int8Msg.oracleSample()) },
-            reencode: { try oracleReencode(Int8Msg.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Int8Msg.oracleSample(), $0) },
+            reencode: { try oracleReencode(Int8Msg.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/Int8MultiArray",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Int8MultiArray.oracleSample()) },
-            reencode: { try oracleReencode(Int8MultiArray.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Int8MultiArray.oracleSample(), $0) },
+            reencode: { try oracleReencode(Int8MultiArray.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/MultiArrayDimension",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(MultiArrayDimension.oracleSample()) },
-            reencode: { try oracleReencode(MultiArrayDimension.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(MultiArrayDimension.oracleSample(), $0) },
+            reencode: { try oracleReencode(MultiArrayDimension.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/MultiArrayLayout",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(MultiArrayLayout.oracleSample()) },
-            reencode: { try oracleReencode(MultiArrayLayout.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(MultiArrayLayout.oracleSample(), $0) },
+            reencode: { try oracleReencode(MultiArrayLayout.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/String",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(StringMsg.oracleSample()) },
-            reencode: { try oracleReencode(StringMsg.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(StringMsg.oracleSample(), $0) },
+            reencode: { try oracleReencode(StringMsg.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/UInt16",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(UInt16Msg.oracleSample()) },
-            reencode: { try oracleReencode(UInt16Msg.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(UInt16Msg.oracleSample(), $0) },
+            reencode: { try oracleReencode(UInt16Msg.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/UInt16MultiArray",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(UInt16MultiArray.oracleSample()) },
-            reencode: { try oracleReencode(UInt16MultiArray.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(UInt16MultiArray.oracleSample(), $0) },
+            reencode: { try oracleReencode(UInt16MultiArray.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/UInt32",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(UInt32Msg.oracleSample()) },
-            reencode: { try oracleReencode(UInt32Msg.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(UInt32Msg.oracleSample(), $0) },
+            reencode: { try oracleReencode(UInt32Msg.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/UInt32MultiArray",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(UInt32MultiArray.oracleSample()) },
-            reencode: { try oracleReencode(UInt32MultiArray.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(UInt32MultiArray.oracleSample(), $0) },
+            reencode: { try oracleReencode(UInt32MultiArray.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/UInt64",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(UInt64Msg.oracleSample()) },
-            reencode: { try oracleReencode(UInt64Msg.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(UInt64Msg.oracleSample(), $0) },
+            reencode: { try oracleReencode(UInt64Msg.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/UInt64MultiArray",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(UInt64MultiArray.oracleSample()) },
-            reencode: { try oracleReencode(UInt64MultiArray.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(UInt64MultiArray.oracleSample(), $0) },
+            reencode: { try oracleReencode(UInt64MultiArray.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/UInt8",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(UInt8Msg.oracleSample()) },
-            reencode: { try oracleReencode(UInt8Msg.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(UInt8Msg.oracleSample(), $0) },
+            reencode: { try oracleReencode(UInt8Msg.self, $0, $1) }),
+        OracleType(
             rosName: "std_msgs/msg/UInt8MultiArray",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(UInt8MultiArray.oracleSample()) },
-            reencode: { try oracleReencode(UInt8MultiArray.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(UInt8MultiArray.oracleSample(), $0) },
+            reencode: { try oracleReencode(UInt8MultiArray.self, $0, $1) }),
+        OracleType(
             rosName: "std_srvs/srv/Empty_Request",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(EmptyRequest.oracleSample()) },
-            reencode: { try oracleReencode(EmptyRequest.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(EmptyRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(EmptyRequest.self, $0, $1) }),
+        OracleType(
             rosName: "std_srvs/srv/Empty_Response",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(EmptyResponse.oracleSample()) },
-            reencode: { try oracleReencode(EmptyResponse.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(EmptyResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(EmptyResponse.self, $0, $1) }),
+        OracleType(
             rosName: "std_srvs/srv/SetBool_Request",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(SetBoolRequest.oracleSample()) },
-            reencode: { try oracleReencode(SetBoolRequest.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(SetBoolRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(SetBoolRequest.self, $0, $1) }),
+        OracleType(
             rosName: "std_srvs/srv/SetBool_Response",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(SetBoolResponse.oracleSample()) },
-            reencode: { try oracleReencode(SetBoolResponse.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(SetBoolResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(SetBoolResponse.self, $0, $1) }),
+        OracleType(
             rosName: "std_srvs/srv/Trigger_Request",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(TriggerRequest.oracleSample()) },
-            reencode: { try oracleReencode(TriggerRequest.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(TriggerRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(TriggerRequest.self, $0, $1) }),
+        OracleType(
             rosName: "std_srvs/srv/Trigger_Response",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(TriggerResponse.oracleSample()) },
-            reencode: { try oracleReencode(TriggerResponse.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(TriggerResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(TriggerResponse.self, $0, $1) }),
+        OracleType(
             rosName: "stereo_msgs/msg/DisparityImage",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(DisparityImage.oracleSample()) },
-            reencode: { try oracleReencode(DisparityImage.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(DisparityImage.oracleSample(), $0) },
+            reencode: { try oracleReencode(DisparityImage.self, $0, $1) }),
+        OracleType(
             rosName: "tf2_msgs/action/LookupTransform_Feedback",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(LookupTransformAction.Feedback.oracleSample()) },
-            reencode: { try oracleReencode(LookupTransformAction.Feedback.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(LookupTransformAction.Feedback.oracleSample(), $0) },
+            reencode: { try oracleReencode(LookupTransformAction.Feedback.self, $0, $1) }),
+        OracleType(
             rosName: "tf2_msgs/action/LookupTransform_Goal",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(LookupTransformAction.Goal.oracleSample()) },
-            reencode: { try oracleReencode(LookupTransformAction.Goal.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(LookupTransformAction.Goal.oracleSample(), $0) },
+            reencode: { try oracleReencode(LookupTransformAction.Goal.self, $0, $1) }),
+        OracleType(
             rosName: "tf2_msgs/action/LookupTransform_Result",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(LookupTransformAction.Result.oracleSample()) },
-            reencode: { try oracleReencode(LookupTransformAction.Result.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(LookupTransformAction.Result.oracleSample(), $0) },
+            reencode: { try oracleReencode(LookupTransformAction.Result.self, $0, $1) }),
+        OracleType(
             rosName: "tf2_msgs/msg/TF2Error",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(TF2Error.oracleSample()) },
-            reencode: { try oracleReencode(TF2Error.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(TF2Error.oracleSample(), $0) },
+            reencode: { try oracleReencode(TF2Error.self, $0, $1) }),
+        OracleType(
             rosName: "tf2_msgs/msg/TFMessage",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(TFMessage.oracleSample()) },
-            reencode: { try oracleReencode(TFMessage.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(TFMessage.oracleSample(), $0) },
+            reencode: { try oracleReencode(TFMessage.self, $0, $1) }),
+        OracleType(
             rosName: "tf2_msgs/srv/FrameGraph_Request",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(FrameGraphRequest.oracleSample()) },
-            reencode: { try oracleReencode(FrameGraphRequest.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(FrameGraphRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(FrameGraphRequest.self, $0, $1) }),
+        OracleType(
             rosName: "tf2_msgs/srv/FrameGraph_Response",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(FrameGraphResponse.oracleSample()) },
-            reencode: { try oracleReencode(FrameGraphResponse.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(FrameGraphResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(FrameGraphResponse.self, $0, $1) }),
+        OracleType(
             rosName: "trajectory_msgs/msg/JointTrajectory",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(JointTrajectory.oracleSample()) },
-            reencode: { try oracleReencode(JointTrajectory.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(JointTrajectory.oracleSample(), $0) },
+            reencode: { try oracleReencode(JointTrajectory.self, $0, $1) }),
+        OracleType(
             rosName: "trajectory_msgs/msg/JointTrajectoryPoint",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(JointTrajectoryPoint.oracleSample()) },
-            reencode: { try oracleReencode(JointTrajectoryPoint.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(JointTrajectoryPoint.oracleSample(), $0) },
+            reencode: { try oracleReencode(JointTrajectoryPoint.self, $0, $1) }),
+        OracleType(
             rosName: "trajectory_msgs/msg/MultiDOFJointTrajectory",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(MultiDOFJointTrajectory.oracleSample()) },
-            reencode: { try oracleReencode(MultiDOFJointTrajectory.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(MultiDOFJointTrajectory.oracleSample(), $0) },
+            reencode: { try oracleReencode(MultiDOFJointTrajectory.self, $0, $1) }),
+        OracleType(
             rosName: "trajectory_msgs/msg/MultiDOFJointTrajectoryPoint",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(MultiDOFJointTrajectoryPoint.oracleSample()) },
-            reencode: { try oracleReencode(MultiDOFJointTrajectoryPoint.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(MultiDOFJointTrajectoryPoint.oracleSample(), $0) },
+            reencode: { try oracleReencode(MultiDOFJointTrajectoryPoint.self, $0, $1) }),
+        OracleType(
             rosName: "visualization_msgs/msg/ImageMarker",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(ImageMarker.oracleSample()) },
-            reencode: { try oracleReencode(ImageMarker.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(ImageMarker.oracleSample(), $0) },
+            reencode: { try oracleReencode(ImageMarker.self, $0, $1) }),
+        OracleType(
             rosName: "visualization_msgs/msg/InteractiveMarker",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(InteractiveMarker.oracleSample()) },
-            reencode: { try oracleReencode(InteractiveMarker.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(InteractiveMarker.oracleSample(), $0) },
+            reencode: { try oracleReencode(InteractiveMarker.self, $0, $1) }),
+        OracleType(
             rosName: "visualization_msgs/msg/InteractiveMarkerControl",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(InteractiveMarkerControl.oracleSample()) },
-            reencode: { try oracleReencode(InteractiveMarkerControl.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(InteractiveMarkerControl.oracleSample(), $0) },
+            reencode: { try oracleReencode(InteractiveMarkerControl.self, $0, $1) }),
+        OracleType(
             rosName: "visualization_msgs/msg/InteractiveMarkerFeedback",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(InteractiveMarkerFeedback.oracleSample()) },
-            reencode: { try oracleReencode(InteractiveMarkerFeedback.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(InteractiveMarkerFeedback.oracleSample(), $0) },
+            reencode: { try oracleReencode(InteractiveMarkerFeedback.self, $0, $1) }),
+        OracleType(
             rosName: "visualization_msgs/msg/InteractiveMarkerInit",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(InteractiveMarkerInit.oracleSample()) },
-            reencode: { try oracleReencode(InteractiveMarkerInit.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(InteractiveMarkerInit.oracleSample(), $0) },
+            reencode: { try oracleReencode(InteractiveMarkerInit.self, $0, $1) }),
+        OracleType(
             rosName: "visualization_msgs/msg/InteractiveMarkerPose",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(InteractiveMarkerPose.oracleSample()) },
-            reencode: { try oracleReencode(InteractiveMarkerPose.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(InteractiveMarkerPose.oracleSample(), $0) },
+            reencode: { try oracleReencode(InteractiveMarkerPose.self, $0, $1) }),
+        OracleType(
             rosName: "visualization_msgs/msg/InteractiveMarkerUpdate",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(InteractiveMarkerUpdate.oracleSample()) },
-            reencode: { try oracleReencode(InteractiveMarkerUpdate.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(InteractiveMarkerUpdate.oracleSample(), $0) },
+            reencode: { try oracleReencode(InteractiveMarkerUpdate.self, $0, $1) }),
+        OracleType(
             rosName: "visualization_msgs/msg/Marker",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(Marker.oracleSample()) },
-            reencode: { try oracleReencode(Marker.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(Marker.oracleSample(), $0) },
+            reencode: { try oracleReencode(Marker.self, $0, $1) }),
+        OracleType(
             rosName: "visualization_msgs/msg/MarkerArray",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(MarkerArray.oracleSample()) },
-            reencode: { try oracleReencode(MarkerArray.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(MarkerArray.oracleSample(), $0) },
+            reencode: { try oracleReencode(MarkerArray.self, $0, $1) }),
+        OracleType(
             rosName: "visualization_msgs/msg/MenuEntry",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(MenuEntry.oracleSample()) },
-            reencode: { try oracleReencode(MenuEntry.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(MenuEntry.oracleSample(), $0) },
+            reencode: { try oracleReencode(MenuEntry.self, $0, $1) }),
+        OracleType(
             rosName: "visualization_msgs/msg/MeshFile",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(MeshFile.oracleSample()) },
-            reencode: { try oracleReencode(MeshFile.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(MeshFile.oracleSample(), $0) },
+            reencode: { try oracleReencode(MeshFile.self, $0, $1) }),
+        OracleType(
             rosName: "visualization_msgs/msg/UVCoordinate",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(UVCoordinate.oracleSample()) },
-            reencode: { try oracleReencode(UVCoordinate.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(UVCoordinate.oracleSample(), $0) },
+            reencode: { try oracleReencode(UVCoordinate.self, $0, $1) }),
+        OracleType(
             rosName: "visualization_msgs/srv/GetInteractiveMarkers_Request",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(GetInteractiveMarkersRequest.oracleSample()) },
-            reencode: { try oracleReencode(GetInteractiveMarkersRequest.self, $0) }),
-        OracleSample(
+            encode: { try oracleEncode(GetInteractiveMarkersRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(GetInteractiveMarkersRequest.self, $0, $1) }),
+        OracleType(
             rosName: "visualization_msgs/srv/GetInteractiveMarkers_Response",
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
-            encode: { try oracleEncode(GetInteractiveMarkersResponse.oracleSample()) },
-            reencode: { try oracleReencode(GetInteractiveMarkersResponse.self, $0) }),
+            encode: { try oracleEncode(GetInteractiveMarkersResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(GetInteractiveMarkersResponse.self, $0, $1) }),
     ]
 }
 
-func oracleEncode<T: CDREncodable>(_ value: T) throws -> Data {
-    let encoder = CDREncoder()
+func oracleEncode<T: CDREncodable>(_ value: T, _ schema: ROS2Distro?) throws -> Data {
+    let encoder = schema.map { CDREncoder(distro: $0) } ?? CDREncoder()
     encoder.writeEncapsulationHeader()
     try value.encode(to: encoder)
     return encoder.getData()
 }
 
-func oracleReencode<T: CDRCodable>(_ type: T.Type, _ data: Data) throws -> Data {
-    try oracleEncode(T(from: CDRDecoder(data: data)))
+func oracleReencode<T: CDRCodable>(_ type: T.Type, _ data: Data, _ schema: ROS2Distro?) throws -> Data {
+    let decoder = try schema.map { try CDRDecoder(data: data, distro: $0) } ?? CDRDecoder(data: data)
+    return try oracleEncode(T(from: decoder), schema)
 }

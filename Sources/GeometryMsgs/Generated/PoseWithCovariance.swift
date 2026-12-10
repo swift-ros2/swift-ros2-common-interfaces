@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/PoseWithCovariance
-public struct PoseWithCovariance: ROS2Message, Equatable, Sendable {
+public struct PoseWithCovariance: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/PoseWithCovariance",
         typeHash: "RIHS01_9a7c0fd234b7f45c6098745ecccd773ca1085670e64107135397aee31c02e1bb"
@@ -28,20 +28,25 @@ public struct PoseWithCovariance: ROS2Message, Equatable, Sendable {
             throw CDRSerializationError.invalidArrayLength(
                 field: "covariance", expected: 36, actual: covariance.count)
         }
-        for v in covariance {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(covariance)
     }
 
     public init(from decoder: CDRDecoder) throws {
         self.pose = try Pose(from: decoder)
-        do {
-            var out: [Double] = []
-            out.reserveCapacity(36)
-            for _ in 0..<36 {
-                out.append(try decoder.readFloat64())
-            }
-            self.covariance = out
+        self.covariance = try decoder.readFloat64Array(count: 36)
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/PoseWithCovariance"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "pose", type: .message(Pose.self)),
+        ROS2Field(name: "covariance", type: .array(.float64, length: 36)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(pose)
+        case 1: return .array(ROS2ArrayValue(covariance))
+        default: return nil
         }
     }
 }

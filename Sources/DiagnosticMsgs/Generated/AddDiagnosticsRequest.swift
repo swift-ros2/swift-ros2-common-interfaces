@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// diagnostic_msgs/srv/AddDiagnostics_Request
-public struct AddDiagnosticsRequest: ROS2Message, Equatable, Sendable {
+public struct AddDiagnosticsRequest: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "diagnostic_msgs/srv/AddDiagnostics_Request",
         typeHash: "RIHS01_e0b6572a07c2b3ca2c4f2acf742297661f6ceb50f5baa4f9305b6094cf950146"
@@ -23,5 +23,17 @@ public struct AddDiagnosticsRequest: ROS2Message, Equatable, Sendable {
 
     public init(from decoder: CDRDecoder) throws {
         self.loadNamespace = try decoder.readString()
+    }
+
+    public static let rosTypeName = "diagnostic_msgs/srv/AddDiagnostics_Request"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "load_namespace", type: .string(maxLength: nil))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(loadNamespace)
+        default: return nil
+        }
     }
 }

@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/MultiEchoLaserScan
-public struct MultiEchoLaserScan: ROS2Message, Equatable, Sendable {
+public struct MultiEchoLaserScan: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/MultiEchoLaserScan",
         typeHash: "RIHS01_ba5eac341cd5bbb2701527aa4568e8baec172b69cadb9a1945d6f149d087ee48"
@@ -92,6 +92,36 @@ public struct MultiEchoLaserScan: ROS2Message, Equatable, Sendable {
                 out.append(try LaserEcho(from: decoder))
             }
             self.intensities = out
+        }
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/MultiEchoLaserScan"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "angle_min", type: .float32),
+        ROS2Field(name: "angle_max", type: .float32),
+        ROS2Field(name: "angle_increment", type: .float32),
+        ROS2Field(name: "time_increment", type: .float32),
+        ROS2Field(name: "scan_time", type: .float32),
+        ROS2Field(name: "range_min", type: .float32),
+        ROS2Field(name: "range_max", type: .float32),
+        ROS2Field(name: "ranges", type: .sequence(.message(LaserEcho.self), maxLength: nil)),
+        ROS2Field(name: "intensities", type: .sequence(.message(LaserEcho.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .float(Double(angleMin))
+        case 2: return .float(Double(angleMax))
+        case 3: return .float(Double(angleIncrement))
+        case 4: return .float(Double(timeIncrement))
+        case 5: return .float(Double(scanTime))
+        case 6: return .float(Double(rangeMin))
+        case 7: return .float(Double(rangeMax))
+        case 8: return .array(ROS2ArrayValue(ranges))
+        case 9: return .array(ROS2ArrayValue(intensities))
+        default: return nil
         }
     }
 }

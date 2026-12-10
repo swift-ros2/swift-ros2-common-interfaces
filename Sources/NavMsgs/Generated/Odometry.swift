@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// nav_msgs/msg/Odometry
-public struct Odometry: ROS2Message, Equatable, Sendable {
+public struct Odometry: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav_msgs/msg/Odometry",
         typeHash: "RIHS01_3cc97dc7fb7502f8714462c526d369e35b603cfc34d946e3f2eda2766dfec6e0"
@@ -42,5 +42,23 @@ public struct Odometry: ROS2Message, Equatable, Sendable {
         self.childFrameId = try decoder.readString()
         self.pose = try PoseWithCovariance(from: decoder)
         self.twist = try TwistWithCovariance(from: decoder)
+    }
+
+    public static let rosTypeName = "nav_msgs/msg/Odometry"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "child_frame_id", type: .string(maxLength: nil)),
+        ROS2Field(name: "pose", type: .message(PoseWithCovariance.self)),
+        ROS2Field(name: "twist", type: .message(TwistWithCovariance.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .string(childFrameId)
+        case 2: return .message(pose)
+        case 3: return .message(twist)
+        default: return nil
+        }
     }
 }

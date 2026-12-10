@@ -9,7 +9,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// visualization_msgs/msg/Marker
-public struct Marker: ROS2Message, Equatable, Sendable {
+public struct Marker: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "visualization_msgs/msg/Marker",
         typeHash: "RIHS01_45b13ccf791f225962bf74e746f9644518855d783a6f42ba0cc14fde2b4f3ce0"
@@ -187,5 +187,72 @@ public struct Marker: ROS2Message, Equatable, Sendable {
         self.meshResource = try decoder.readString()
         self.meshFile = try MeshFile(from: decoder)
         self.meshUseEmbeddedMaterials = try decoder.readBool()
+    }
+
+    public static let rosTypeName = "visualization_msgs/msg/Marker"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "ns", type: .string(maxLength: nil)),
+        ROS2Field(name: "id", type: .int32),
+        ROS2Field(name: "type", type: .int32),
+        ROS2Field(name: "action", type: .int32),
+        ROS2Field(name: "pose", type: .message(Pose.self)),
+        ROS2Field(name: "scale", type: .message(Vector3.self)),
+        ROS2Field(name: "color", type: .message(ColorRGBA.self)),
+        ROS2Field(name: "lifetime", type: .message(DurationMsg.self)),
+        ROS2Field(name: "frame_locked", type: .bool),
+        ROS2Field(name: "points", type: .sequence(.message(Point.self), maxLength: nil)),
+        ROS2Field(name: "colors", type: .sequence(.message(ColorRGBA.self), maxLength: nil)),
+        ROS2Field(name: "texture_resource", type: .string(maxLength: nil)),
+        ROS2Field(name: "texture", type: .message(CompressedImage.self)),
+        ROS2Field(name: "uv_coordinates", type: .sequence(.message(UVCoordinate.self), maxLength: nil)),
+        ROS2Field(name: "text", type: .string(maxLength: nil)),
+        ROS2Field(name: "mesh_resource", type: .string(maxLength: nil)),
+        ROS2Field(name: "mesh_file", type: .message(MeshFile.self)),
+        ROS2Field(name: "mesh_use_embedded_materials", type: .bool),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "ARROW", type: .int32, value: "0"),
+        ROS2Constant(name: "CUBE", type: .int32, value: "1"),
+        ROS2Constant(name: "SPHERE", type: .int32, value: "2"),
+        ROS2Constant(name: "CYLINDER", type: .int32, value: "3"),
+        ROS2Constant(name: "LINE_STRIP", type: .int32, value: "4"),
+        ROS2Constant(name: "LINE_LIST", type: .int32, value: "5"),
+        ROS2Constant(name: "CUBE_LIST", type: .int32, value: "6"),
+        ROS2Constant(name: "SPHERE_LIST", type: .int32, value: "7"),
+        ROS2Constant(name: "POINTS", type: .int32, value: "8"),
+        ROS2Constant(name: "TEXT_VIEW_FACING", type: .int32, value: "9"),
+        ROS2Constant(name: "MESH_RESOURCE", type: .int32, value: "10"),
+        ROS2Constant(name: "TRIANGLE_LIST", type: .int32, value: "11"),
+        ROS2Constant(name: "ADD", type: .int32, value: "0"),
+        ROS2Constant(name: "MODIFY", type: .int32, value: "0"),
+        ROS2Constant(name: "DELETE", type: .int32, value: "2"),
+        ROS2Constant(name: "DELETEALL", type: .int32, value: "3"),
+        ROS2Constant(name: "ARROW_STRIP", type: .int32, value: "12"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .string(ns)
+        case 2: return .int(Int64(id))
+        case 3: return .int(Int64(type))
+        case 4: return .int(Int64(action))
+        case 5: return .message(pose)
+        case 6: return .message(scale)
+        case 7: return .message(color)
+        case 8: return .message(lifetime)
+        case 9: return .bool(frameLocked)
+        case 10: return .array(ROS2ArrayValue(points))
+        case 11: return .array(ROS2ArrayValue(colors))
+        case 12: return .string(textureResource)
+        case 13: return .message(texture)
+        case 14: return .array(ROS2ArrayValue(uvCoordinates))
+        case 15: return .string(text)
+        case 16: return .string(meshResource)
+        case 17: return .message(meshFile)
+        case 18: return .bool(meshUseEmbeddedMaterials)
+        default: return nil
+        }
     }
 }

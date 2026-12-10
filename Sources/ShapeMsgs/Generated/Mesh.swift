@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// shape_msgs/msg/Mesh
-public struct Mesh: ROS2Message, Equatable, Sendable {
+public struct Mesh: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "shape_msgs/msg/Mesh",
         typeHash: "RIHS01_f2150b82d8ee7e8bc3f396a2b158aefb4b9a5510a474be271ba1268aebb55289"
@@ -52,6 +52,20 @@ public struct Mesh: ROS2Message, Equatable, Sendable {
                 out.append(try Point(from: decoder))
             }
             self.vertices = out
+        }
+    }
+
+    public static let rosTypeName = "shape_msgs/msg/Mesh"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "triangles", type: .sequence(.message(MeshTriangle.self), maxLength: nil)),
+        ROS2Field(name: "vertices", type: .sequence(.message(Point.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .array(ROS2ArrayValue(triangles))
+        case 1: return .array(ROS2ArrayValue(vertices))
+        default: return nil
         }
     }
 }

@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// visualization_msgs/msg/MarkerArray
-public struct MarkerArray: ROS2Message, Equatable, Sendable {
+public struct MarkerArray: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "visualization_msgs/msg/MarkerArray",
         typeHash: "RIHS01_86cb8800b6fb05b5eff1abd7a56f62a5641d3ae9a1c29e78e67e704f1d067dcf"
@@ -33,6 +33,18 @@ public struct MarkerArray: ROS2Message, Equatable, Sendable {
                 out.append(try Marker(from: decoder))
             }
             self.markers = out
+        }
+    }
+
+    public static let rosTypeName = "visualization_msgs/msg/MarkerArray"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "markers", type: .sequence(.message(Marker.self), maxLength: nil))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .array(ROS2ArrayValue(markers))
+        default: return nil
         }
     }
 }

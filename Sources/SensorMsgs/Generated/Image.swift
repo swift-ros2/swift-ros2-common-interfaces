@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/Image
-public struct Image: ROS2Message, Equatable, Sendable {
+public struct Image: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/Image",
         typeHash: "RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47"
@@ -55,6 +55,30 @@ public struct Image: ROS2Message, Equatable, Sendable {
         self.encoding = try decoder.readString()
         self.isBigendian = try decoder.readUInt8()
         self.step = try decoder.readUInt32()
-        self.data = Array(try decoder.readUInt8Sequence())
+        self.data = try decoder.readUInt8Array(count: decoder.readByteSequenceCount())
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/Image"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "height", type: .uint32),
+        ROS2Field(name: "width", type: .uint32),
+        ROS2Field(name: "encoding", type: .string(maxLength: nil)),
+        ROS2Field(name: "is_bigendian", type: .uint8),
+        ROS2Field(name: "step", type: .uint32),
+        ROS2Field(name: "data", type: .sequence(.uint8, maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .uint(UInt64(height))
+        case 2: return .uint(UInt64(width))
+        case 3: return .string(encoding)
+        case 4: return .uint(UInt64(isBigendian))
+        case 5: return .uint(UInt64(step))
+        case 6: return .array(ROS2ArrayValue(data))
+        default: return nil
+        }
     }
 }

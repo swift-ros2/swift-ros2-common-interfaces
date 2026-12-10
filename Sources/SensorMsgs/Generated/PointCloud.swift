@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/PointCloud
-public struct PointCloud: ROS2Message, Equatable, Sendable {
+public struct PointCloud: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/PointCloud",
         typeHash: "RIHS01_614593df71d3c2b9bd4604a71b750fd218f0d65c045ea988b713719455a65b3b"
@@ -58,6 +58,22 @@ public struct PointCloud: ROS2Message, Equatable, Sendable {
                 out.append(try ChannelFloat32(from: decoder))
             }
             self.channels = out
+        }
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/PointCloud"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "points", type: .sequence(.message(Point32.self), maxLength: nil)),
+        ROS2Field(name: "channels", type: .sequence(.message(ChannelFloat32.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .array(ROS2ArrayValue(points))
+        case 2: return .array(ROS2ArrayValue(channels))
+        default: return nil
         }
     }
 }

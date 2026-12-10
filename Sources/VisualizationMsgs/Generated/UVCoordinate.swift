@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// visualization_msgs/msg/UVCoordinate
-public struct UVCoordinate: ROS2Message, Equatable, Sendable {
+public struct UVCoordinate: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "visualization_msgs/msg/UVCoordinate",
         typeHash: "RIHS01_f27f7ed21fe360c6066944f856b801a0c0d1e94e815b6886444b42d90b196a26"
@@ -30,5 +30,19 @@ public struct UVCoordinate: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.u = try decoder.readFloat32()
         self.v = try decoder.readFloat32()
+    }
+
+    public static let rosTypeName = "visualization_msgs/msg/UVCoordinate"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "u", type: .float32),
+        ROS2Field(name: "v", type: .float32),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .float(Double(u))
+        case 1: return .float(Double(v))
+        default: return nil
+        }
     }
 }

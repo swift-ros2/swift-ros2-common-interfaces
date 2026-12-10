@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/Point
-public struct Point: ROS2Message, Equatable, Sendable {
+public struct Point: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/Point",
         typeHash: "RIHS01_6963084842a9b04494d6b2941d11444708d892da2f4b09843b9c43f42a7f6881"
@@ -35,5 +35,21 @@ public struct Point: ROS2Message, Equatable, Sendable {
         self.x = try decoder.readFloat64()
         self.y = try decoder.readFloat64()
         self.z = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/Point"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "x", type: .float64),
+        ROS2Field(name: "y", type: .float64),
+        ROS2Field(name: "z", type: .float64),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .float(x)
+        case 1: return .float(y)
+        case 2: return .float(z)
+        default: return nil
+        }
     }
 }

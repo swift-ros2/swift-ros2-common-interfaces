@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// visualization_msgs/srv/GetInteractiveMarkers_Request
-public struct GetInteractiveMarkersRequest: ROS2Message, Equatable, Sendable {
+public struct GetInteractiveMarkersRequest: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "visualization_msgs/srv/GetInteractiveMarkers_Request",
         typeHash: "RIHS01_7fa7e0830e3cbe9c15927a29fdc09fedcd9a86757e375f29ce6b0744cb0b6905"
@@ -20,4 +20,9 @@ public struct GetInteractiveMarkersRequest: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         _ = try decoder.readUInt8()
     }
+
+    public static let rosTypeName = "visualization_msgs/srv/GetInteractiveMarkers_Request"
+    public static let fields: [ROS2Field] = []
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? { nil }
 }

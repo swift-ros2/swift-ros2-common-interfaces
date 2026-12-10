@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// trajectory_msgs/msg/MultiDOFJointTrajectory
-public struct MultiDOFJointTrajectory: ROS2Message, Equatable, Sendable {
+public struct MultiDOFJointTrajectory: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "trajectory_msgs/msg/MultiDOFJointTrajectory",
         typeHash: "RIHS01_3a18fd095292a65cfde8833c72985a30af981f3ec44494655c6267262b443a4a"
@@ -57,6 +57,22 @@ public struct MultiDOFJointTrajectory: ROS2Message, Equatable, Sendable {
                 out.append(try MultiDOFJointTrajectoryPoint(from: decoder))
             }
             self.points = out
+        }
+    }
+
+    public static let rosTypeName = "trajectory_msgs/msg/MultiDOFJointTrajectory"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "joint_names", type: .sequence(.string(maxLength: nil), maxLength: nil)),
+        ROS2Field(name: "points", type: .sequence(.message(MultiDOFJointTrajectoryPoint.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .array(ROS2ArrayValue(jointNames))
+        case 2: return .array(ROS2ArrayValue(points))
+        default: return nil
         }
     }
 }

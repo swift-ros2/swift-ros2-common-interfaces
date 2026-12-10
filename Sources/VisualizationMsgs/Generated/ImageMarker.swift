@@ -8,7 +8,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// visualization_msgs/msg/ImageMarker
-public struct ImageMarker: ROS2Message, Equatable, Sendable {
+public struct ImageMarker: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "visualization_msgs/msg/ImageMarker",
         typeHash: "RIHS01_603152491ef2331c200a5305230d31f6e8704875944b388da0f547c415d11836"
@@ -124,6 +124,51 @@ public struct ImageMarker: ROS2Message, Equatable, Sendable {
                 out.append(try ColorRGBA(from: decoder))
             }
             self.outlineColors = out
+        }
+    }
+
+    public static let rosTypeName = "visualization_msgs/msg/ImageMarker"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "ns", type: .string(maxLength: nil)),
+        ROS2Field(name: "id", type: .int32),
+        ROS2Field(name: "type", type: .int32),
+        ROS2Field(name: "action", type: .int32),
+        ROS2Field(name: "position", type: .message(Point.self)),
+        ROS2Field(name: "scale", type: .float32),
+        ROS2Field(name: "outline_color", type: .message(ColorRGBA.self)),
+        ROS2Field(name: "filled", type: .uint8),
+        ROS2Field(name: "fill_color", type: .message(ColorRGBA.self)),
+        ROS2Field(name: "lifetime", type: .message(DurationMsg.self)),
+        ROS2Field(name: "points", type: .sequence(.message(Point.self), maxLength: nil)),
+        ROS2Field(name: "outline_colors", type: .sequence(.message(ColorRGBA.self), maxLength: nil)),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "CIRCLE", type: .int32, value: "0"),
+        ROS2Constant(name: "LINE_STRIP", type: .int32, value: "1"),
+        ROS2Constant(name: "LINE_LIST", type: .int32, value: "2"),
+        ROS2Constant(name: "POLYGON", type: .int32, value: "3"),
+        ROS2Constant(name: "POINTS", type: .int32, value: "4"),
+        ROS2Constant(name: "ADD", type: .int32, value: "0"),
+        ROS2Constant(name: "REMOVE", type: .int32, value: "1"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .string(ns)
+        case 2: return .int(Int64(id))
+        case 3: return .int(Int64(type))
+        case 4: return .int(Int64(action))
+        case 5: return .message(position)
+        case 6: return .float(Double(scale))
+        case 7: return .message(outlineColor)
+        case 8: return .uint(UInt64(filled))
+        case 9: return .message(fillColor)
+        case 10: return .message(lifetime)
+        case 11: return .array(ROS2ArrayValue(points))
+        case 12: return .array(ROS2ArrayValue(outlineColors))
+        default: return nil
         }
     }
 }

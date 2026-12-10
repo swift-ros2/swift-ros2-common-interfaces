@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/CameraInfo
-public struct CameraInfo: ROS2Message, Equatable, Sendable {
+public struct CameraInfo: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/CameraInfo",
         typeHash: "RIHS01_b3dfd68ff46c9d56c80fd3bd4ed22c7a4ddce8c8348f2f59c299e73118e7e275"
@@ -56,30 +56,22 @@ public struct CameraInfo: ROS2Message, Equatable, Sendable {
         encoder.writeUInt32(width)
         encoder.writeString(distortionModel)
         encoder.writeUInt32(UInt32(d.count))
-        for v in d {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(d)
         guard k.count == 9 else {
             throw CDRSerializationError.invalidArrayLength(
                 field: "k", expected: 9, actual: k.count)
         }
-        for v in k {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(k)
         guard r.count == 9 else {
             throw CDRSerializationError.invalidArrayLength(
                 field: "r", expected: 9, actual: r.count)
         }
-        for v in r {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(r)
         guard p.count == 12 else {
             throw CDRSerializationError.invalidArrayLength(
                 field: "p", expected: 12, actual: p.count)
         }
-        for v in p {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(p)
         encoder.writeUInt32(binningX)
         encoder.writeUInt32(binningY)
         try roi.encode(to: encoder)
@@ -90,41 +82,44 @@ public struct CameraInfo: ROS2Message, Equatable, Sendable {
         self.height = try decoder.readUInt32()
         self.width = try decoder.readUInt32()
         self.distortionModel = try decoder.readString()
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Double] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readFloat64())
-            }
-            self.d = out
-        }
-        do {
-            var out: [Double] = []
-            out.reserveCapacity(9)
-            for _ in 0..<9 {
-                out.append(try decoder.readFloat64())
-            }
-            self.k = out
-        }
-        do {
-            var out: [Double] = []
-            out.reserveCapacity(9)
-            for _ in 0..<9 {
-                out.append(try decoder.readFloat64())
-            }
-            self.r = out
-        }
-        do {
-            var out: [Double] = []
-            out.reserveCapacity(12)
-            for _ in 0..<12 {
-                out.append(try decoder.readFloat64())
-            }
-            self.p = out
-        }
+        self.d = try decoder.readFloat64Array(count: decoder.readSequenceCount())
+        self.k = try decoder.readFloat64Array(count: 9)
+        self.r = try decoder.readFloat64Array(count: 9)
+        self.p = try decoder.readFloat64Array(count: 12)
         self.binningX = try decoder.readUInt32()
         self.binningY = try decoder.readUInt32()
         self.roi = try RegionOfInterest(from: decoder)
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/CameraInfo"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "height", type: .uint32),
+        ROS2Field(name: "width", type: .uint32),
+        ROS2Field(name: "distortion_model", type: .string(maxLength: nil)),
+        ROS2Field(name: "d", type: .sequence(.float64, maxLength: nil)),
+        ROS2Field(name: "k", type: .array(.float64, length: 9)),
+        ROS2Field(name: "r", type: .array(.float64, length: 9)),
+        ROS2Field(name: "p", type: .array(.float64, length: 12)),
+        ROS2Field(name: "binning_x", type: .uint32),
+        ROS2Field(name: "binning_y", type: .uint32),
+        ROS2Field(name: "roi", type: .message(RegionOfInterest.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .uint(UInt64(height))
+        case 2: return .uint(UInt64(width))
+        case 3: return .string(distortionModel)
+        case 4: return .array(ROS2ArrayValue(d))
+        case 5: return .array(ROS2ArrayValue(k))
+        case 6: return .array(ROS2ArrayValue(r))
+        case 7: return .array(ROS2ArrayValue(p))
+        case 8: return .uint(UInt64(binningX))
+        case 9: return .uint(UInt64(binningY))
+        case 10: return .message(roi)
+        default: return nil
+        }
     }
 }
