@@ -7,7 +7,7 @@ Swift module per ROS package; depends only on
 native frameworks. Publish and subscribe with [swift-ros2](https://github.com/swift-ros2/swift-ros2).
 
 ```swift
-.package(url: "https://github.com/swift-ros2/swift-ros2-common-interfaces.git", from: "1.0.0"),
+.package(url: "https://github.com/swift-ros2/swift-ros2-common-interfaces.git", from: "1.1.0"),
 // …
 .product(name: "SensorMsgs", package: "swift-ros2-common-interfaces"),
 ```
