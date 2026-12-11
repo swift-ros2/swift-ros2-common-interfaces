@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/Wrench
-public struct Wrench: ROS2Message, Equatable, Sendable {
+public struct Wrench: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/Wrench",
         typeHash: "RIHS01_018e8519d57c16adbe97c9fe1460ef21fec7e31bc541de3d653a35895677ce52"
@@ -30,5 +30,19 @@ public struct Wrench: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.force = try Vector3(from: decoder)
         self.torque = try Vector3(from: decoder)
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/Wrench"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "force", type: .message(Vector3.self)),
+        ROS2Field(name: "torque", type: .message(Vector3.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(force)
+        case 1: return .message(torque)
+        default: return nil
+        }
     }
 }

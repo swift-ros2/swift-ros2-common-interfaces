@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/VelocityStamped
-public struct VelocityStamped: ROS2Message, Equatable, Sendable {
+public struct VelocityStamped: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/VelocityStamped",
         typeHash: "RIHS01_55e7196186c8dbe4375278d7f1ac050dd8c9bacade1cf3eef8460fa667bd2457"
@@ -41,5 +41,23 @@ public struct VelocityStamped: ROS2Message, Equatable, Sendable {
         self.bodyFrameId = try decoder.readString()
         self.referenceFrameId = try decoder.readString()
         self.velocity = try Twist(from: decoder)
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/VelocityStamped"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "body_frame_id", type: .string(maxLength: nil)),
+        ROS2Field(name: "reference_frame_id", type: .string(maxLength: nil)),
+        ROS2Field(name: "velocity", type: .message(Twist.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .string(bodyFrameId)
+        case 2: return .string(referenceFrameId)
+        case 3: return .message(velocity)
+        default: return nil
+        }
     }
 }

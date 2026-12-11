@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/Pose2D
-public struct Pose2D: ROS2Message, Equatable, Sendable {
+public struct Pose2D: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/Pose2D",
         typeHash: "RIHS01_d68efa5b46e70f7b16ca23085474fdac5a44b638783ec42f661da64da4724ccc"
@@ -35,5 +35,21 @@ public struct Pose2D: ROS2Message, Equatable, Sendable {
         self.x = try decoder.readFloat64()
         self.y = try decoder.readFloat64()
         self.theta = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/Pose2D"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "x", type: .float64),
+        ROS2Field(name: "y", type: .float64),
+        ROS2Field(name: "theta", type: .float64),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .float(x)
+        case 1: return .float(y)
+        case 2: return .float(theta)
+        default: return nil
+        }
     }
 }

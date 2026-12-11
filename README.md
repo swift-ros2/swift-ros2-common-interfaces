@@ -29,6 +29,19 @@ covers the standard message set of a REP 2001 `ros_base` install.
 Names equal to a Swift standard-library type end in `Msg` (`StringMsg`, `BoolMsg`, `RangeMsg`).
 Next to SwiftUI, qualify `Image` and `Path` with their module (`SensorMsgs.Image`).
 
+### Field descriptions and type lists
+
+Every message type conforms to `ROS2DescribedMessage` (swift-ros2-rosidl): its `fields` with
+their ROS names and types, a field's value by position or ROS name without reflection, and
+`messageDefinition(for:)`, the `ros2msg` text that rosbag2 and MCAP store. Each module with
+messages has `<Module>MessageTypes.all` (`SensorMsgsMessageTypes.all`), its message types sorted
+by ROS type name, for code that looks a type up by name:
+
+```swift
+let types = SensorMsgsMessageTypes.all + NavMsgsMessageTypes.all
+let laserScan = types.first { $0.rosTypeName == "sensor_msgs/msg/LaserScan" }
+```
+
 ### Hand-written helpers
 
 A few modules add helpers to the generated types, with the names they had in swift-ros2 2.3.2:

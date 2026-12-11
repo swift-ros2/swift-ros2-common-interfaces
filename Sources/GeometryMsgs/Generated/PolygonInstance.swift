@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/PolygonInstance
-public struct PolygonInstance: ROS2Message, Equatable, Sendable {
+public struct PolygonInstance: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/PolygonInstance",
         typeHash: "RIHS01_fa1cb3dc774329865258afef74f65b0553d487510c6d0f93ba38cc32d62ac0e5"
@@ -30,5 +30,19 @@ public struct PolygonInstance: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.polygon = try Polygon(from: decoder)
         self.id = try decoder.readInt64()
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/PolygonInstance"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "polygon", type: .message(Polygon.self)),
+        ROS2Field(name: "id", type: .int64),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(polygon)
+        case 1: return .int(id)
+        default: return nil
+        }
     }
 }

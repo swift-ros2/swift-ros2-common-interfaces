@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/TransformStamped
-public struct TransformStamped: ROS2Message, Equatable, Sendable {
+public struct TransformStamped: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/TransformStamped",
         typeHash: "RIHS01_0a241f87d04668d94099cbb5ba11691d5ad32c2f29682e4eb5653424bd275206"
@@ -36,5 +36,21 @@ public struct TransformStamped: ROS2Message, Equatable, Sendable {
         self.header = try Header(from: decoder)
         self.childFrameId = try decoder.readString()
         self.transform = try Transform(from: decoder)
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/TransformStamped"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "child_frame_id", type: .string(maxLength: nil)),
+        ROS2Field(name: "transform", type: .message(Transform.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .string(childFrameId)
+        case 2: return .message(transform)
+        default: return nil
+        }
     }
 }

@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// diagnostic_msgs/msg/DiagnosticStatus
-public struct DiagnosticStatus: ROS2Message, Equatable, Sendable {
+public struct DiagnosticStatus: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "diagnostic_msgs/msg/DiagnosticStatus",
         typeHash: "RIHS01_b0e3e692ea2d54a8af2f4ef1930e81556a2db55216b771f8a7d2724ed47bf0e4"
@@ -64,6 +64,32 @@ public struct DiagnosticStatus: ROS2Message, Equatable, Sendable {
                 out.append(try KeyValue(from: decoder))
             }
             self.values = out
+        }
+    }
+
+    public static let rosTypeName = "diagnostic_msgs/msg/DiagnosticStatus"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "level", type: .byte),
+        ROS2Field(name: "name", type: .string(maxLength: nil)),
+        ROS2Field(name: "message", type: .string(maxLength: nil)),
+        ROS2Field(name: "hardware_id", type: .string(maxLength: nil)),
+        ROS2Field(name: "values", type: .sequence(.message(KeyValue.self), maxLength: nil)),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "OK", type: .byte, value: "0"),
+        ROS2Constant(name: "WARN", type: .byte, value: "1"),
+        ROS2Constant(name: "ERROR", type: .byte, value: "2"),
+        ROS2Constant(name: "STALE", type: .byte, value: "3"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .uint(UInt64(level))
+        case 1: return .string(name)
+        case 2: return .string(message)
+        case 3: return .string(hardwareId)
+        case 4: return .array(ROS2ArrayValue(values))
+        default: return nil
         }
     }
 }

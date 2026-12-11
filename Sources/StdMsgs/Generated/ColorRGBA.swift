@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// std_msgs/msg/ColorRGBA
-public struct ColorRGBA: ROS2Message, Equatable, Sendable {
+public struct ColorRGBA: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "std_msgs/msg/ColorRGBA",
         typeHash: "RIHS01_77a7a5b9ae477306097665106e0413ba74440245b1f3d0c6d6405fe5c7813fe8"
@@ -40,5 +40,23 @@ public struct ColorRGBA: ROS2Message, Equatable, Sendable {
         self.g = try decoder.readFloat32()
         self.b = try decoder.readFloat32()
         self.a = try decoder.readFloat32()
+    }
+
+    public static let rosTypeName = "std_msgs/msg/ColorRGBA"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "r", type: .float32),
+        ROS2Field(name: "g", type: .float32),
+        ROS2Field(name: "b", type: .float32),
+        ROS2Field(name: "a", type: .float32),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .float(Double(r))
+        case 1: return .float(Double(g))
+        case 2: return .float(Double(b))
+        case 3: return .float(Double(a))
+        default: return nil
+        }
     }
 }

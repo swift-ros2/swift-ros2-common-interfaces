@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// shape_msgs/msg/MeshTriangle
-public struct MeshTriangle: ROS2Message, Equatable, Sendable {
+public struct MeshTriangle: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "shape_msgs/msg/MeshTriangle",
         typeHash: "RIHS01_618e5c073eeb729e433ef6226e72c01d995c459fb7d76348c9700409a5020bd0"
@@ -22,19 +22,22 @@ public struct MeshTriangle: ROS2Message, Equatable, Sendable {
             throw CDRSerializationError.invalidArrayLength(
                 field: "vertexIndices", expected: 3, actual: vertexIndices.count)
         }
-        for v in vertexIndices {
-            encoder.writeUInt32(v)
-        }
+        encoder.writeUInt32Array(vertexIndices)
     }
 
     public init(from decoder: CDRDecoder) throws {
-        do {
-            var out: [UInt32] = []
-            out.reserveCapacity(3)
-            for _ in 0..<3 {
-                out.append(try decoder.readUInt32())
-            }
-            self.vertexIndices = out
+        self.vertexIndices = try decoder.readUInt32Array(count: 3)
+    }
+
+    public static let rosTypeName = "shape_msgs/msg/MeshTriangle"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "vertex_indices", type: .array(.uint32, length: 3))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .array(ROS2ArrayValue(vertexIndices))
+        default: return nil
         }
     }
 }

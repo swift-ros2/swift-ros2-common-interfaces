@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/FluidPressure
-public struct FluidPressure: ROS2Message, Equatable, Sendable {
+public struct FluidPressure: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/FluidPressure",
         typeHash: "RIHS01_22dfb2b145a0bd5a31a1ac3882a1b32148b51d9b2f3bab250290d66f3595bc32"
@@ -36,5 +36,21 @@ public struct FluidPressure: ROS2Message, Equatable, Sendable {
         self.header = try Header(from: decoder)
         self.fluidPressure = try decoder.readFloat64()
         self.variance = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/FluidPressure"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "fluid_pressure", type: .float64),
+        ROS2Field(name: "variance", type: .float64),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .float(fluidPressure)
+        case 2: return .float(variance)
+        default: return nil
+        }
     }
 }

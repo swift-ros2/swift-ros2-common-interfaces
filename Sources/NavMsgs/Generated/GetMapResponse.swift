@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// nav_msgs/srv/GetMap_Response
-public struct GetMapResponse: ROS2Message, Equatable, Sendable {
+public struct GetMapResponse: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav_msgs/srv/GetMap_Response",
         typeHash: "RIHS01_45246f7a2ff0cbfa46e13865d4b95929ebb6d2846d1b85a20ad51030f4690dc2"
@@ -23,5 +23,17 @@ public struct GetMapResponse: ROS2Message, Equatable, Sendable {
 
     public init(from decoder: CDRDecoder) throws {
         self.map = try OccupancyGrid(from: decoder)
+    }
+
+    public static let rosTypeName = "nav_msgs/srv/GetMap_Response"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "map", type: .message(OccupancyGrid.self))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(map)
+        default: return nil
+        }
     }
 }

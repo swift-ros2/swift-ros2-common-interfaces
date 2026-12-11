@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/JoyFeedback
-public struct JoyFeedback: ROS2Message, Equatable, Sendable {
+public struct JoyFeedback: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/JoyFeedback",
         typeHash: "RIHS01_231dd362f71d6fc08272770d07120ad5fe5874ce2dbac70109b28986834290cd"
@@ -42,5 +42,26 @@ public struct JoyFeedback: ROS2Message, Equatable, Sendable {
         self.type = try decoder.readUInt8()
         self.id = try decoder.readUInt8()
         self.intensity = try decoder.readFloat32()
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/JoyFeedback"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "type", type: .uint8),
+        ROS2Field(name: "id", type: .uint8),
+        ROS2Field(name: "intensity", type: .float32),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "TYPE_LED", type: .uint8, value: "0"),
+        ROS2Constant(name: "TYPE_RUMBLE", type: .uint8, value: "1"),
+        ROS2Constant(name: "TYPE_BUZZER", type: .uint8, value: "2"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .uint(UInt64(type))
+        case 1: return .uint(UInt64(id))
+        case 2: return .float(Double(intensity))
+        default: return nil
+        }
     }
 }

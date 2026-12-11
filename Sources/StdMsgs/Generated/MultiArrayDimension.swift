@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// std_msgs/msg/MultiArrayDimension
-public struct MultiArrayDimension: ROS2Message, Equatable, Sendable {
+public struct MultiArrayDimension: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "std_msgs/msg/MultiArrayDimension",
         typeHash: "RIHS01_5e773a60a4c7fc8a54985f307c7837aa2994252a126c301957a24e31282c9cbe"
@@ -35,5 +35,21 @@ public struct MultiArrayDimension: ROS2Message, Equatable, Sendable {
         self.label = try decoder.readString()
         self.size = try decoder.readUInt32()
         self.stride = try decoder.readUInt32()
+    }
+
+    public static let rosTypeName = "std_msgs/msg/MultiArrayDimension"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "label", type: .string(maxLength: nil)),
+        ROS2Field(name: "size", type: .uint32),
+        ROS2Field(name: "stride", type: .uint32),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(label)
+        case 1: return .uint(UInt64(size))
+        case 2: return .uint(UInt64(stride))
+        default: return nil
+        }
     }
 }

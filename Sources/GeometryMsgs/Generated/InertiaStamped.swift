@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/InertiaStamped
-public struct InertiaStamped: ROS2Message, Equatable, Sendable {
+public struct InertiaStamped: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/InertiaStamped",
         typeHash: "RIHS01_766be45976252babf7f9d8ac4ae7c912a7ceccf71035622529f27518b695aa09"
@@ -31,5 +31,19 @@ public struct InertiaStamped: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.header = try Header(from: decoder)
         self.inertia = try Inertia(from: decoder)
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/InertiaStamped"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "inertia", type: .message(Inertia.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(inertia)
+        default: return nil
+        }
     }
 }

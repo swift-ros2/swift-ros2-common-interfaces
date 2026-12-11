@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/LaserEcho
-public struct LaserEcho: ROS2Message, Equatable, Sendable {
+public struct LaserEcho: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/LaserEcho",
         typeHash: "RIHS01_0fbc05a0db7d37fe52c0f0375356db55da0046f7ef5bd27ca6b34bd0582bc952"
@@ -19,20 +19,22 @@ public struct LaserEcho: ROS2Message, Equatable, Sendable {
 
     public func encode(to encoder: CDREncoder) throws {
         encoder.writeUInt32(UInt32(echoes.count))
-        for v in echoes {
-            encoder.writeFloat32(v)
-        }
+        encoder.writeFloat32Array(echoes)
     }
 
     public init(from decoder: CDRDecoder) throws {
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Float] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readFloat32())
-            }
-            self.echoes = out
+        self.echoes = try decoder.readFloat32Array(count: decoder.readSequenceCount())
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/LaserEcho"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "echoes", type: .sequence(.float32, maxLength: nil))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .array(ROS2ArrayValue(echoes))
+        default: return nil
         }
     }
 }

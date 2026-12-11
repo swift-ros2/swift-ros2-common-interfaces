@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// visualization_msgs/msg/InteractiveMarkerUpdate
-public struct InteractiveMarkerUpdate: ROS2Message, Equatable, Sendable {
+public struct InteractiveMarkerUpdate: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "visualization_msgs/msg/InteractiveMarkerUpdate",
         typeHash: "RIHS01_0a8b000c4fd4d50876ac716a7de018911599a2f015795388e956a2ca8b0c54f0"
@@ -87,6 +87,32 @@ public struct InteractiveMarkerUpdate: ROS2Message, Equatable, Sendable {
                 out.append(try decoder.readString())
             }
             self.erases = out
+        }
+    }
+
+    public static let rosTypeName = "visualization_msgs/msg/InteractiveMarkerUpdate"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "server_id", type: .string(maxLength: nil)),
+        ROS2Field(name: "seq_num", type: .uint64),
+        ROS2Field(name: "type", type: .uint8),
+        ROS2Field(name: "markers", type: .sequence(.message(InteractiveMarker.self), maxLength: nil)),
+        ROS2Field(name: "poses", type: .sequence(.message(InteractiveMarkerPose.self), maxLength: nil)),
+        ROS2Field(name: "erases", type: .sequence(.string(maxLength: nil), maxLength: nil)),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "KEEP_ALIVE", type: .uint8, value: "0"),
+        ROS2Constant(name: "UPDATE", type: .uint8, value: "1"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(serverId)
+        case 1: return .uint(seqNum)
+        case 2: return .uint(UInt64(type))
+        case 3: return .array(ROS2ArrayValue(markers))
+        case 4: return .array(ROS2ArrayValue(poses))
+        case 5: return .array(ROS2ArrayValue(erases))
+        default: return nil
         }
     }
 }

@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// diagnostic_msgs/msg/KeyValue
-public struct KeyValue: ROS2Message, Equatable, Sendable {
+public struct KeyValue: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "diagnostic_msgs/msg/KeyValue",
         typeHash: "RIHS01_d68081eaa540288c5440753baecef0c4e16e81a5f78ad68902ded5100413bb42"
@@ -30,5 +30,19 @@ public struct KeyValue: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.key = try decoder.readString()
         self.value = try decoder.readString()
+    }
+
+    public static let rosTypeName = "diagnostic_msgs/msg/KeyValue"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "key", type: .string(maxLength: nil)),
+        ROS2Field(name: "value", type: .string(maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(key)
+        case 1: return .string(value)
+        default: return nil
+        }
     }
 }

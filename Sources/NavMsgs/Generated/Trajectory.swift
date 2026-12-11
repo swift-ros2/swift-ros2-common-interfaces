@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// nav_msgs/msg/Trajectory
-public struct Trajectory: ROS2Message, Equatable, Sendable {
+public struct Trajectory: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav_msgs/msg/Trajectory",
         typeHash: "RIHS01_d3913ce7dde2bcfce38a35aa69952c5e5e9abd274a4f85d5c46f16d875c04d83"
@@ -41,6 +41,20 @@ public struct Trajectory: ROS2Message, Equatable, Sendable {
                 out.append(try TrajectoryPoint(from: decoder))
             }
             self.points = out
+        }
+    }
+
+    public static let rosTypeName = "nav_msgs/msg/Trajectory"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "points", type: .sequence(.message(TrajectoryPoint.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .array(ROS2ArrayValue(points))
+        default: return nil
         }
     }
 }

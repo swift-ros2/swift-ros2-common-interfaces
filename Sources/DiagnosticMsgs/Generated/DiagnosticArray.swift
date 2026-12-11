@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// diagnostic_msgs/msg/DiagnosticArray
-public struct DiagnosticArray: ROS2Message, Equatable, Sendable {
+public struct DiagnosticArray: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "diagnostic_msgs/msg/DiagnosticArray",
         typeHash: "RIHS01_5a8a36efb05fb25070fa0fb3810290c0e6cd4862b54a8fb975a1ee8dc55a333e"
@@ -41,6 +41,20 @@ public struct DiagnosticArray: ROS2Message, Equatable, Sendable {
                 out.append(try DiagnosticStatus(from: decoder))
             }
             self.status = out
+        }
+    }
+
+    public static let rosTypeName = "diagnostic_msgs/msg/DiagnosticArray"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "status", type: .sequence(.message(DiagnosticStatus.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .array(ROS2ArrayValue(status))
+        default: return nil
         }
     }
 }

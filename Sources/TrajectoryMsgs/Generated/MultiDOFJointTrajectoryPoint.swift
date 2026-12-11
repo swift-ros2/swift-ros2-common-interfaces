@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// trajectory_msgs/msg/MultiDOFJointTrajectoryPoint
-public struct MultiDOFJointTrajectoryPoint: ROS2Message, Equatable, Sendable {
+public struct MultiDOFJointTrajectoryPoint: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "trajectory_msgs/msg/MultiDOFJointTrajectoryPoint",
         typeHash: "RIHS01_6ada1085b5ee64eaa069b074968e69f0e27c8c5e6f5bb0586dd1c834ef0e32b8"
@@ -75,5 +75,23 @@ public struct MultiDOFJointTrajectoryPoint: ROS2Message, Equatable, Sendable {
             self.accelerations = out
         }
         self.timeFromStart = try DurationMsg(from: decoder)
+    }
+
+    public static let rosTypeName = "trajectory_msgs/msg/MultiDOFJointTrajectoryPoint"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "transforms", type: .sequence(.message(Transform.self), maxLength: nil)),
+        ROS2Field(name: "velocities", type: .sequence(.message(Twist.self), maxLength: nil)),
+        ROS2Field(name: "accelerations", type: .sequence(.message(Twist.self), maxLength: nil)),
+        ROS2Field(name: "time_from_start", type: .message(DurationMsg.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .array(ROS2ArrayValue(transforms))
+        case 1: return .array(ROS2ArrayValue(velocities))
+        case 2: return .array(ROS2ArrayValue(accelerations))
+        case 3: return .message(timeFromStart)
+        default: return nil
+        }
     }
 }

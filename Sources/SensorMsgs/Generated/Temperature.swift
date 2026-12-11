@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/Temperature
-public struct Temperature: ROS2Message, Equatable, Sendable {
+public struct Temperature: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/Temperature",
         typeHash: "RIHS01_72514a14126ab9f8a9abec974c78e5610a367b59db5da355ff1fb982d5bad4b8"
@@ -36,5 +36,21 @@ public struct Temperature: ROS2Message, Equatable, Sendable {
         self.header = try Header(from: decoder)
         self.temperature = try decoder.readFloat64()
         self.variance = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/Temperature"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "temperature", type: .float64),
+        ROS2Field(name: "variance", type: .float64),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .float(temperature)
+        case 2: return .float(variance)
+        default: return nil
+        }
     }
 }

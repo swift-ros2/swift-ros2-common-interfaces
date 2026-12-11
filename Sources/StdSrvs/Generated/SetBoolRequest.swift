@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// std_srvs/srv/SetBool_Request
-public struct SetBoolRequest: ROS2Message, Equatable, Sendable {
+public struct SetBoolRequest: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "std_srvs/srv/SetBool_Request",
         typeHash: "RIHS01_c62fbb99d94e1b25e8ef9e109f9581956bb1b3361a45a4e5810c36a90d29932e"
@@ -23,5 +23,17 @@ public struct SetBoolRequest: ROS2Message, Equatable, Sendable {
 
     public init(from decoder: CDRDecoder) throws {
         self.data = try decoder.readBool()
+    }
+
+    public static let rosTypeName = "std_srvs/srv/SetBool_Request"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "data", type: .bool)
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .bool(data)
+        default: return nil
+        }
     }
 }

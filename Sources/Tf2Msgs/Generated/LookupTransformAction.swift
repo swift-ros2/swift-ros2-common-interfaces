@@ -23,7 +23,7 @@ public enum LookupTransformAction: ROS2Action {
         getResultServiceTypeHash: "RIHS01_3cd1715751899e3167b5aec3e4ac194f7da9e8493a77285f9f6a4c914f5e8b24"
     )
 
-    public struct Goal: CDRCodable, Equatable, Sendable {
+    public struct Goal: CDRCodable, ROS2DescribedMessage, Equatable, Sendable {
         public var targetFrame: String
         public var sourceFrame: String
         public var sourceTime: Time
@@ -69,9 +69,33 @@ public enum LookupTransformAction: ROS2Action {
             self.fixedFrame = try decoder.readString()
             self.advanced = try decoder.readBool()
         }
+
+        public static let rosTypeName = "tf2_msgs/action/LookupTransform_Goal"
+        public static let fields: [ROS2Field] = [
+            ROS2Field(name: "target_frame", type: .string(maxLength: nil)),
+            ROS2Field(name: "source_frame", type: .string(maxLength: nil)),
+            ROS2Field(name: "source_time", type: .message(Time.self)),
+            ROS2Field(name: "timeout", type: .message(DurationMsg.self)),
+            ROS2Field(name: "target_time", type: .message(Time.self)),
+            ROS2Field(name: "fixed_frame", type: .string(maxLength: nil)),
+            ROS2Field(name: "advanced", type: .bool),
+        ]
+
+        public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+            switch index {
+            case 0: return .string(targetFrame)
+            case 1: return .string(sourceFrame)
+            case 2: return .message(sourceTime)
+            case 3: return .message(timeout)
+            case 4: return .message(targetTime)
+            case 5: return .string(fixedFrame)
+            case 6: return .bool(advanced)
+            default: return nil
+            }
+        }
     }
 
-    public struct Result: CDRCodable, Equatable, Sendable {
+    public struct Result: CDRCodable, ROS2DescribedMessage, Equatable, Sendable {
         public var transform: TransformStamped
         public var error: TF2Error
 
@@ -92,9 +116,23 @@ public enum LookupTransformAction: ROS2Action {
             self.transform = try TransformStamped(from: decoder)
             self.error = try TF2Error(from: decoder)
         }
+
+        public static let rosTypeName = "tf2_msgs/action/LookupTransform_Result"
+        public static let fields: [ROS2Field] = [
+            ROS2Field(name: "transform", type: .message(TransformStamped.self)),
+            ROS2Field(name: "error", type: .message(TF2Error.self)),
+        ]
+
+        public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+            switch index {
+            case 0: return .message(transform)
+            case 1: return .message(error)
+            default: return nil
+            }
+        }
     }
 
-    public struct Feedback: CDRCodable, Equatable, Sendable {
+    public struct Feedback: CDRCodable, ROS2DescribedMessage, Equatable, Sendable {
         public init() {}
 
         public func encode(to encoder: CDREncoder) throws {
@@ -104,11 +142,16 @@ public enum LookupTransformAction: ROS2Action {
         public init(from decoder: CDRDecoder) throws {
             _ = try decoder.readUInt8()
         }
+
+        public static let rosTypeName = "tf2_msgs/action/LookupTransform_Feedback"
+        public static let fields: [ROS2Field] = []
+
+        public func value(ofFieldAt index: Int) -> ROS2FieldValue? { nil }
     }
 }
 
 /// tf2_msgs/action/LookupTransform_SendGoal_Request
-public struct LookupTransform_SendGoal_Request: ROS2Message, Equatable, Sendable {
+public struct LookupTransform_SendGoal_Request: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "tf2_msgs/action/LookupTransform_SendGoal_Request",
         typeHash: "RIHS01_eb1312eb7aab35e35c71bb87c2ba3a94747c5a6544ea32bb2b32b0f75775b8ca"
@@ -134,10 +177,24 @@ public struct LookupTransform_SendGoal_Request: ROS2Message, Equatable, Sendable
         self.goalId = try UniqueIdentifierUUID(from: decoder)
         self.goal = try LookupTransformAction.Goal(from: decoder)
     }
+
+    public static let rosTypeName = "tf2_msgs/action/LookupTransform_SendGoal_Request"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "goal_id", type: .message(UniqueIdentifierUUID.self)),
+        ROS2Field(name: "goal", type: .message(LookupTransformAction.Goal.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(goalId)
+        case 1: return .message(goal)
+        default: return nil
+        }
+    }
 }
 
 /// tf2_msgs/action/LookupTransform_SendGoal_Response
-public struct LookupTransform_SendGoal_Response: ROS2Message, Equatable, Sendable {
+public struct LookupTransform_SendGoal_Response: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "tf2_msgs/action/LookupTransform_SendGoal_Response",
         typeHash: "RIHS01_c1ada93304793c08813657255e7bde2e40e2114aa634b702c3f8d4b72ae098bc"
@@ -163,10 +220,24 @@ public struct LookupTransform_SendGoal_Response: ROS2Message, Equatable, Sendabl
         self.accepted = try decoder.readBool()
         self.stamp = try Time(from: decoder)
     }
+
+    public static let rosTypeName = "tf2_msgs/action/LookupTransform_SendGoal_Response"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "accepted", type: .bool),
+        ROS2Field(name: "stamp", type: .message(Time.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .bool(accepted)
+        case 1: return .message(stamp)
+        default: return nil
+        }
+    }
 }
 
 /// tf2_msgs/action/LookupTransform_GetResult_Request
-public struct LookupTransform_GetResult_Request: ROS2Message, Equatable, Sendable {
+public struct LookupTransform_GetResult_Request: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "tf2_msgs/action/LookupTransform_GetResult_Request",
         typeHash: "RIHS01_148f9bdc01f98922d6fb2072cb64468b89c57c7825d9d83b932c183deaa4697d"
@@ -185,10 +256,22 @@ public struct LookupTransform_GetResult_Request: ROS2Message, Equatable, Sendabl
     public init(from decoder: CDRDecoder) throws {
         self.goalId = try UniqueIdentifierUUID(from: decoder)
     }
+
+    public static let rosTypeName = "tf2_msgs/action/LookupTransform_GetResult_Request"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "goal_id", type: .message(UniqueIdentifierUUID.self))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(goalId)
+        default: return nil
+        }
+    }
 }
 
 /// tf2_msgs/action/LookupTransform_GetResult_Response
-public struct LookupTransform_GetResult_Response: ROS2Message, Equatable, Sendable {
+public struct LookupTransform_GetResult_Response: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "tf2_msgs/action/LookupTransform_GetResult_Response",
         typeHash: "RIHS01_954de3efc36b164c4d21116abdbdcc52746e454fd9c169b55d9cfd89e83d299d"
@@ -214,10 +297,24 @@ public struct LookupTransform_GetResult_Response: ROS2Message, Equatable, Sendab
         self.status = try decoder.readInt8()
         self.result = try LookupTransformAction.Result(from: decoder)
     }
+
+    public static let rosTypeName = "tf2_msgs/action/LookupTransform_GetResult_Response"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "status", type: .int8),
+        ROS2Field(name: "result", type: .message(LookupTransformAction.Result.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .int(Int64(status))
+        case 1: return .message(result)
+        default: return nil
+        }
+    }
 }
 
 /// tf2_msgs/action/LookupTransform_FeedbackMessage
-public struct LookupTransform_FeedbackMessage: ROS2Message, Equatable, Sendable {
+public struct LookupTransform_FeedbackMessage: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "tf2_msgs/action/LookupTransform_FeedbackMessage",
         typeHash: "RIHS01_10cb89922dcb103e95c185d43e8a5efa3d38db996f733151a2f3e2ac133f4839"
@@ -242,5 +339,19 @@ public struct LookupTransform_FeedbackMessage: ROS2Message, Equatable, Sendable 
     public init(from decoder: CDRDecoder) throws {
         self.goalId = try UniqueIdentifierUUID(from: decoder)
         self.feedback = try LookupTransformAction.Feedback(from: decoder)
+    }
+
+    public static let rosTypeName = "tf2_msgs/action/LookupTransform_FeedbackMessage"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "goal_id", type: .message(UniqueIdentifierUUID.self)),
+        ROS2Field(name: "feedback", type: .message(LookupTransformAction.Feedback.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(goalId)
+        case 1: return .message(feedback)
+        default: return nil
+        }
     }
 }

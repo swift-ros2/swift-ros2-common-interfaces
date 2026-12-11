@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// std_msgs/msg/MultiArrayLayout
-public struct MultiArrayLayout: ROS2Message, Equatable, Sendable {
+public struct MultiArrayLayout: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "std_msgs/msg/MultiArrayLayout",
         typeHash: "RIHS01_4c66e6f78e740ac103a94cf63259f968e48c617e7699e829b63c21a5cb50dac6"
@@ -41,5 +41,19 @@ public struct MultiArrayLayout: ROS2Message, Equatable, Sendable {
             self.dim = out
         }
         self.dataOffset = try decoder.readUInt32()
+    }
+
+    public static let rosTypeName = "std_msgs/msg/MultiArrayLayout"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "dim", type: .sequence(.message(MultiArrayDimension.self), maxLength: nil)),
+        ROS2Field(name: "data_offset", type: .uint32),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .array(ROS2ArrayValue(dim))
+        case 1: return .uint(UInt64(dataOffset))
+        default: return nil
+        }
     }
 }

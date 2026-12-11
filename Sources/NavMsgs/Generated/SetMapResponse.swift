@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// nav_msgs/srv/SetMap_Response
-public struct SetMapResponse: ROS2Message, Equatable, Sendable {
+public struct SetMapResponse: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav_msgs/srv/SetMap_Response",
         typeHash: "RIHS01_e7251879322c7b12285b9c191d68d27495b6dede051f3cd79b0bf334147b7375"
@@ -23,5 +23,17 @@ public struct SetMapResponse: ROS2Message, Equatable, Sendable {
 
     public init(from decoder: CDRDecoder) throws {
         self.success = try decoder.readBool()
+    }
+
+    public static let rosTypeName = "nav_msgs/srv/SetMap_Response"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "success", type: .bool)
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .bool(success)
+        default: return nil
+        }
     }
 }

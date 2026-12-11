@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// nav_msgs/msg/Goals
-public struct Goals: ROS2Message, Equatable, Sendable {
+public struct Goals: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav_msgs/msg/Goals",
         typeHash: "RIHS01_02305a51633b5c04d8979b878a7577cafd422f8a07465c878b17a920af3759e9"
@@ -42,6 +42,20 @@ public struct Goals: ROS2Message, Equatable, Sendable {
                 out.append(try PoseStamped(from: decoder))
             }
             self.goals = out
+        }
+    }
+
+    public static let rosTypeName = "nav_msgs/msg/Goals"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "goals", type: .sequence(.message(PoseStamped.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .array(ROS2ArrayValue(goals))
+        default: return nil
         }
     }
 }

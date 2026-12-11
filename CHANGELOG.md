@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+Requires swift-ros2-rosidl 1.3.0 and is regenerated with it.
+
+### Added
+
+- Every message type conforms to `ROS2DescribedMessage`: `fields` (ROS names, types, default
+  values and the distributions that have each field), `constants`, `value(ofFieldAt:)` and
+  `value(ofField:)` without reflection, and `messageDefinition(for:)`, the `ros2msg` definition
+  with its dependencies as rosbag2 and MCAP store it.
+- `<Module>MessageTypes.all` in each module with messages (`StdMsgsMessageTypes`,
+  `SensorMsgsMessageTypes`, …, 124 types in all), sorted by ROS type name.
+
+### Changed
+
+- Arrays and sequences of numbers and `bool` are encoded and decoded in one pass instead of
+  element by element (x86-64 Linux, release build: a 4000×4000 `OccupancyGrid` decodes in
+  1.4 ms instead of 51 ms and encodes in 1.3 ms instead of 670 ms; a 640×480 `rgb8` `Image`
+  decodes in 27 µs instead of 90 µs). The wire bytes do not change.
+
 ## 1.0.0
 
 First stable release; the public API is now covered by semantic versioning. Requires

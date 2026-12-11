@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// tf2_msgs/msg/TFMessage
-public struct TFMessage: ROS2Message, Equatable, Sendable {
+public struct TFMessage: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "tf2_msgs/msg/TFMessage",
         typeHash: "RIHS01_e369d0f05a23ae52508854b66f6aa0437f3449d652e8cbf22d5abe85d020f087"
@@ -34,6 +34,18 @@ public struct TFMessage: ROS2Message, Equatable, Sendable {
                 out.append(try TransformStamped(from: decoder))
             }
             self.transforms = out
+        }
+    }
+
+    public static let rosTypeName = "tf2_msgs/msg/TFMessage"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "transforms", type: .sequence(.message(TransformStamped.self), maxLength: nil))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .array(ROS2ArrayValue(transforms))
+        default: return nil
         }
     }
 }

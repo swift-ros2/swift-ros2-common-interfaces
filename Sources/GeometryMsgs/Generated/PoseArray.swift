@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/PoseArray
-public struct PoseArray: ROS2Message, Equatable, Sendable {
+public struct PoseArray: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/PoseArray",
         typeHash: "RIHS01_af0cc36d190e104d546d168d6b39df04fa4b4ccecf59cb4c9ed328d3d5004aa0"
@@ -41,6 +41,20 @@ public struct PoseArray: ROS2Message, Equatable, Sendable {
                 out.append(try Pose(from: decoder))
             }
             self.poses = out
+        }
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/PoseArray"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "poses", type: .sequence(.message(Pose.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .array(ROS2ArrayValue(poses))
+        default: return nil
         }
     }
 }

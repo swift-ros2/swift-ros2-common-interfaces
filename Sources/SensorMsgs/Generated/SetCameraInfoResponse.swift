@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/srv/SetCameraInfo_Response
-public struct SetCameraInfoResponse: ROS2Message, Equatable, Sendable {
+public struct SetCameraInfoResponse: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/srv/SetCameraInfo_Response",
         typeHash: "RIHS01_4db6d7df20cdcdc05430945e76fa58e1eab1285c15f31d26fad76e2c1b10299c"
@@ -30,5 +30,19 @@ public struct SetCameraInfoResponse: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.success = try decoder.readBool()
         self.statusMessage = try decoder.readString()
+    }
+
+    public static let rosTypeName = "sensor_msgs/srv/SetCameraInfo_Response"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "success", type: .bool),
+        ROS2Field(name: "status_message", type: .string(maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .bool(success)
+        case 1: return .string(statusMessage)
+        default: return nil
+        }
     }
 }

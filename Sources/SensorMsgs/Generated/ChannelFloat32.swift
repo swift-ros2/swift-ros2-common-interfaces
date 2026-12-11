@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// sensor_msgs/msg/ChannelFloat32
-public struct ChannelFloat32: ROS2Message, Equatable, Sendable {
+public struct ChannelFloat32: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "sensor_msgs/msg/ChannelFloat32",
         typeHash: "RIHS01_92665437ddf39346f4ba39ee32e648390605b633cc077d40f4bd4d7b58af6cd4"
@@ -25,21 +25,25 @@ public struct ChannelFloat32: ROS2Message, Equatable, Sendable {
     public func encode(to encoder: CDREncoder) throws {
         encoder.writeString(name)
         encoder.writeUInt32(UInt32(values.count))
-        for v in values {
-            encoder.writeFloat32(v)
-        }
+        encoder.writeFloat32Array(values)
     }
 
     public init(from decoder: CDRDecoder) throws {
         self.name = try decoder.readString()
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Float] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readFloat32())
-            }
-            self.values = out
+        self.values = try decoder.readFloat32Array(count: decoder.readSequenceCount())
+    }
+
+    public static let rosTypeName = "sensor_msgs/msg/ChannelFloat32"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "name", type: .string(maxLength: nil)),
+        ROS2Field(name: "values", type: .sequence(.float32, maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(name)
+        case 1: return .array(ROS2ArrayValue(values))
+        default: return nil
         }
     }
 }

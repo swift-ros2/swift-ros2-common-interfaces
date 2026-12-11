@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// visualization_msgs/msg/InteractiveMarkerPose
-public struct InteractiveMarkerPose: ROS2Message, Equatable, Sendable {
+public struct InteractiveMarkerPose: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "visualization_msgs/msg/InteractiveMarkerPose",
         typeHash: "RIHS01_c60e9a4407d5f709a63e0fe9caea324aee08fe717cd090209ebe35012ce7cb66"
@@ -37,5 +37,21 @@ public struct InteractiveMarkerPose: ROS2Message, Equatable, Sendable {
         self.header = try Header(from: decoder)
         self.pose = try Pose(from: decoder)
         self.name = try decoder.readString()
+    }
+
+    public static let rosTypeName = "visualization_msgs/msg/InteractiveMarkerPose"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "pose", type: .message(Pose.self)),
+        ROS2Field(name: "name", type: .string(maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(pose)
+        case 2: return .string(name)
+        default: return nil
+        }
     }
 }

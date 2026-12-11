@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// nav_msgs/srv/GetPlan_Request
-public struct GetPlanRequest: ROS2Message, Equatable, Sendable {
+public struct GetPlanRequest: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav_msgs/srv/GetPlan_Request",
         typeHash: "RIHS01_f1bb9fab287948b4432a4a7e4f529e7ea6269cd06269ee8fcb911fdb4acd23c3"
@@ -36,5 +36,21 @@ public struct GetPlanRequest: ROS2Message, Equatable, Sendable {
         self.start = try PoseStamped(from: decoder)
         self.goal = try PoseStamped(from: decoder)
         self.tolerance = try decoder.readFloat32()
+    }
+
+    public static let rosTypeName = "nav_msgs/srv/GetPlan_Request"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "start", type: .message(PoseStamped.self)),
+        ROS2Field(name: "goal", type: .message(PoseStamped.self)),
+        ROS2Field(name: "tolerance", type: .float32),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(start)
+        case 1: return .message(goal)
+        case 2: return .float(Double(tolerance))
+        default: return nil
+        }
     }
 }

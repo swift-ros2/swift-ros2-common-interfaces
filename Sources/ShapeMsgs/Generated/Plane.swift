@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// shape_msgs/msg/Plane
-public struct Plane: ROS2Message, Equatable, Sendable {
+public struct Plane: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "shape_msgs/msg/Plane",
         typeHash: "RIHS01_dfbfe8314689c850615d4a727af017e9aa86c10e369a606c8c851ef8f16c58c8"
@@ -22,19 +22,22 @@ public struct Plane: ROS2Message, Equatable, Sendable {
             throw CDRSerializationError.invalidArrayLength(
                 field: "coef", expected: 4, actual: coef.count)
         }
-        for v in coef {
-            encoder.writeFloat64(v)
-        }
+        encoder.writeFloat64Array(coef)
     }
 
     public init(from decoder: CDRDecoder) throws {
-        do {
-            var out: [Double] = []
-            out.reserveCapacity(4)
-            for _ in 0..<4 {
-                out.append(try decoder.readFloat64())
-            }
-            self.coef = out
+        self.coef = try decoder.readFloat64Array(count: 4)
+    }
+
+    public static let rosTypeName = "shape_msgs/msg/Plane"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "coef", type: .array(.float64, length: 4))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .array(ROS2ArrayValue(coef))
+        default: return nil
         }
     }
 }

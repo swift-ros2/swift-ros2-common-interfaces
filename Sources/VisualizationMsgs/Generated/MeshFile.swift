@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// visualization_msgs/msg/MeshFile
-public struct MeshFile: ROS2Message, Equatable, Sendable {
+public struct MeshFile: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "visualization_msgs/msg/MeshFile",
         typeHash: "RIHS01_7710ece15a148fb7c9b546364cfb215bb06098087bd6394fe5b73a493508f8c4"
@@ -29,6 +29,20 @@ public struct MeshFile: ROS2Message, Equatable, Sendable {
 
     public init(from decoder: CDRDecoder) throws {
         self.filename = try decoder.readString()
-        self.data = Array(try decoder.readUInt8Sequence())
+        self.data = try decoder.readUInt8Array(count: decoder.readByteSequenceCount())
+    }
+
+    public static let rosTypeName = "visualization_msgs/msg/MeshFile"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "filename", type: .string(maxLength: nil)),
+        ROS2Field(name: "data", type: .sequence(.uint8, maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(filename)
+        case 1: return .array(ROS2ArrayValue(data))
+        default: return nil
+        }
     }
 }

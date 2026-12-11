@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// nav_msgs/srv/GetPlan_Response
-public struct GetPlanResponse: ROS2Message, Equatable, Sendable {
+public struct GetPlanResponse: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav_msgs/srv/GetPlan_Response",
         typeHash: "RIHS01_30a947cd360777929073296c368c591dc2117a89c15b7a975a6faa0a901836fd"
@@ -23,5 +23,17 @@ public struct GetPlanResponse: ROS2Message, Equatable, Sendable {
 
     public init(from decoder: CDRDecoder) throws {
         self.plan = try Path(from: decoder)
+    }
+
+    public static let rosTypeName = "nav_msgs/srv/GetPlan_Response"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "plan", type: .message(Path.self))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(plan)
+        default: return nil
+        }
     }
 }

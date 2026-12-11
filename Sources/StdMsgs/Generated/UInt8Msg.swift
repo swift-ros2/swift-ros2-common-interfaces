@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// std_msgs/msg/UInt8
-public struct UInt8Msg: ROS2Message, Equatable, Sendable {
+public struct UInt8Msg: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "std_msgs/msg/UInt8",
         typeHash: "RIHS01_6138bd83d8c3569cb80a667db03cfc1629f529fee79d944c39c34e352e72f010"
@@ -23,5 +23,17 @@ public struct UInt8Msg: ROS2Message, Equatable, Sendable {
 
     public init(from decoder: CDRDecoder) throws {
         self.data = try decoder.readUInt8()
+    }
+
+    public static let rosTypeName = "std_msgs/msg/UInt8"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "data", type: .uint8)
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .uint(UInt64(data))
+        default: return nil
+        }
     }
 }

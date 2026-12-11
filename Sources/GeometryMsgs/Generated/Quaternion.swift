@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/Quaternion
-public struct Quaternion: ROS2Message, Equatable, Sendable {
+public struct Quaternion: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/Quaternion",
         typeHash: "RIHS01_8a765f66778c8ff7c8ab94afcc590a2ed5325a1d9a076ffff38fbce36f458684"
@@ -40,5 +40,23 @@ public struct Quaternion: ROS2Message, Equatable, Sendable {
         self.y = try decoder.readFloat64()
         self.z = try decoder.readFloat64()
         self.w = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/Quaternion"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "x", type: .float64, defaultValue: "0.0"),
+        ROS2Field(name: "y", type: .float64, defaultValue: "0.0"),
+        ROS2Field(name: "z", type: .float64, defaultValue: "0.0"),
+        ROS2Field(name: "w", type: .float64, defaultValue: "1.0"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .float(x)
+        case 1: return .float(y)
+        case 2: return .float(z)
+        case 3: return .float(w)
+        default: return nil
+        }
     }
 }

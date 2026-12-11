@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// geometry_msgs/msg/Polygon
-public struct Polygon: ROS2Message, Equatable, Sendable {
+public struct Polygon: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "geometry_msgs/msg/Polygon",
         typeHash: "RIHS01_3782f9f0bf044964d692d6c017d705e37611afb1f0bf6a9dee248a7dda0f784a"
@@ -33,6 +33,18 @@ public struct Polygon: ROS2Message, Equatable, Sendable {
                 out.append(try Point32(from: decoder))
             }
             self.points = out
+        }
+    }
+
+    public static let rosTypeName = "geometry_msgs/msg/Polygon"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "points", type: .sequence(.message(Point32.self), maxLength: nil))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .array(ROS2ArrayValue(points))
+        default: return nil
         }
     }
 }

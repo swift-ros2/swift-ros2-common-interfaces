@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// visualization_msgs/srv/GetInteractiveMarkers_Response
-public struct GetInteractiveMarkersResponse: ROS2Message, Equatable, Sendable {
+public struct GetInteractiveMarkersResponse: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "visualization_msgs/srv/GetInteractiveMarkers_Response",
         typeHash: "RIHS01_414620cf7471b5469b159989af34edd1ed9276be592e43d1b7544204f4177302"
@@ -40,6 +40,20 @@ public struct GetInteractiveMarkersResponse: ROS2Message, Equatable, Sendable {
                 out.append(try InteractiveMarker(from: decoder))
             }
             self.markers = out
+        }
+    }
+
+    public static let rosTypeName = "visualization_msgs/srv/GetInteractiveMarkers_Response"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "sequence_number", type: .uint64),
+        ROS2Field(name: "markers", type: .sequence(.message(InteractiveMarker.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .uint(sequenceNumber)
+        case 1: return .array(ROS2ArrayValue(markers))
+        default: return nil
         }
     }
 }

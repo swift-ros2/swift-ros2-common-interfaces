@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// stereo_msgs/msg/DisparityImage
-public struct DisparityImage: ROS2Message, Equatable, Sendable {
+public struct DisparityImage: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "stereo_msgs/msg/DisparityImage",
         typeHash: "RIHS01_1ec1ff6b5bace919e4544a37f2d96ead9f81783701b7b7a4d97a09325ecf2711"
@@ -62,5 +62,31 @@ public struct DisparityImage: ROS2Message, Equatable, Sendable {
         self.minDisparity = try decoder.readFloat32()
         self.maxDisparity = try decoder.readFloat32()
         self.deltaD = try decoder.readFloat32()
+    }
+
+    public static let rosTypeName = "stereo_msgs/msg/DisparityImage"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "image", type: .message(Image.self)),
+        ROS2Field(name: "f", type: .float32),
+        ROS2Field(name: "t", type: .float32),
+        ROS2Field(name: "valid_window", type: .message(RegionOfInterest.self)),
+        ROS2Field(name: "min_disparity", type: .float32),
+        ROS2Field(name: "max_disparity", type: .float32),
+        ROS2Field(name: "delta_d", type: .float32),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(image)
+        case 2: return .float(Double(f))
+        case 3: return .float(Double(t))
+        case 4: return .message(validWindow)
+        case 5: return .float(Double(minDisparity))
+        case 6: return .float(Double(maxDisparity))
+        case 7: return .float(Double(deltaD))
+        default: return nil
+        }
     }
 }
