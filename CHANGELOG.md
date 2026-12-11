@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
-Requires swift-ros2-rosidl 1.3.0 and is regenerated with it.
+Every message type describes itself (its ROS fields, constants and `ros2msg` definition) and each
+module lists its message types, and arrays of numbers are encoded and decoded in one pass. Requires
+swift-ros2-rosidl 1.3.0 and is regenerated with it (#20); the wire bytes and the type hashes do not
+change.
 
 ### Added
 
